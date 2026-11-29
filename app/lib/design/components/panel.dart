@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import '../theme_design.dart';
 
 /// Card surface: stone-lit gradient, hairline border, generous radius.
 /// [accent] adds a thin glowing rule along the top edge for featured cards.
@@ -40,17 +41,25 @@ class Panel extends StatelessWidget {
         ],
       ),
     );
+    final palette = context.palette;
+    final preset = palette.preset;
+    final frame = ThemeDesign.of(preset)
+        .frame(BorderSide(color: preset == null ? palette.hairline : palette.accent.withValues(alpha: .38)));
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: context.palette.surfaceGradient,
-        borderRadius: AppRadius.cardAll,
-        border: Border.all(color: context.palette.hairline),
-      ),
-      child: ClipRRect(
-        borderRadius: AppRadius.cardAll,
+      decoration: ShapeDecoration(gradient: palette.surfaceGradient, shape: frame),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: frame, textDirection: Directionality.of(context)),
         child: Stack(
           children: [
-            if (accent != null)
+            if (preset != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: ThemeEngraving(preset: preset, color: palette.accent.withValues(alpha: .38)),
+                  ),
+                ),
+              ),
+            if (accent != null && preset == null)
               PositionedDirectional(
                 top: 0,
                 start: AppSpace.xl,

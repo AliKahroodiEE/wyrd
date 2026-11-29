@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../design/theme.dart';
 import '../../design/components/theme_artwork.dart';
 import '../../design/theme_style.dart';
+import '../../design/theme_design.dart';
 import '../../design/tokens.dart';
 
 class ThemeLibraryPicker extends ConsumerWidget {
@@ -219,7 +220,7 @@ class _PresetCard extends StatelessWidget {
             children: [
               ExcludeSemantics(
                 child: SizedBox(
-                  height: 64,
+                  height: 77,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -261,16 +262,19 @@ class _PaletteSample extends StatelessWidget {
   final ThemePreset preset;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: palette.canvas,
-    child: DecoratedBox(
-      decoration: BoxDecoration(gradient: palette.backdrop),
+  Widget build(BuildContext context) {
+    final frame = ThemeDesign.of(preset).frame(BorderSide(color: palette.accent.withValues(alpha: .45)), scale: .45);
+    return ColoredBox(
+      color: palette.canvas,
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(AppSpace.xs),
-        child: ThemeArtwork(preset: preset, palette: palette),
+        padding: const EdgeInsetsDirectional.all(AppSpace.xs + 1),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(gradient: palette.surfaceGradient, shape: frame),
+          child: ThemeArtwork(preset: preset, palette: palette),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Swatch extends StatelessWidget {

@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/components/background.dart';
+import '../design/components/theme_artwork.dart';
 import '../design/components/game.dart';
 import '../design/tokens.dart';
+import '../design/theme_design.dart';
 import '../features/settings/theme_picker.dart';
 import 'providers.dart';
 
@@ -151,21 +153,26 @@ class _FloatingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final shape = p.preset == null
+        ? RoundedRectangleBorder(
+            borderRadius: _radius,
+            side: BorderSide(color: p.hairline),
+          )
+        : ThemeDesign.of(p.preset).frame(BorderSide(color: p.accent.withValues(alpha: .53)));
     return SafeArea(
       top: false,
       // Symmetric, so it needs no direction.
       minimum: const EdgeInsets.symmetric(horizontal: AppSpace.md).copyWith(bottom: AppSpace.md),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           gradient: p.surfaceGradient,
-          borderRadius: _radius,
-          border: Border.all(color: p.hairline),
-          boxShadow: p.isDark
+          shape: shape,
+          shadows: p.isDark
               ? const [BoxShadow(color: Color(0x8C000000), blurRadius: 28, offset: Offset(0, 12), spreadRadius: -10)]
               : p.cardShadow,
         ),
-        child: ClipRRect(
-          borderRadius: _radius,
+        child: ClipPath(
+          clipper: ShapeBorderClipper(shape: shape, textDirection: Directionality.of(context)),
           child: NavigationBar(
             selectedIndex: selected,
             onDestinationSelected: onSelect,
@@ -187,7 +194,7 @@ class Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ShaderMask(
-    shaderCallback: (r) => AppGradients.emberDiagonal.createShader(r, textDirection: Directionality.of(context)),
+    shaderCallback: (r) => context.palette.actionDiagonal.createShader(r, textDirection: Directionality.of(context)),
     child: Text(
       context.l10n.appName,
       style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: size, color: Colors.white),
@@ -211,6 +218,7 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final preset = context.palette.preset;
     return Container(
       width: 256,
       color: context.palette.sunken.withValues(alpha: 0.85),
@@ -229,7 +237,18 @@ class _Sidebar extends StatelessWidget {
             const SizedBox(height: AppSpace.lg),
             for (var i = 0; i < destinations.length; i++)
               _SidebarItem(destination: destinations[i], selected: i == selected, onTap: () => onSelect(i)),
-            const Spacer(),
+            if (preset == null)
+              const Spacer()
+            else
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (_, constraints) => constraints.maxHeight < 76
+                      ? const SizedBox.shrink()
+                      : Center(
+                          child: SizedBox(width: 145, height: 86, child: ThemeArtwork(preset: preset)),
+                        ),
+                ),
+              ),
             const Padding(
               padding: EdgeInsetsDirectional.fromSTEB(AppSpace.lg, 0, AppSpace.lg, AppSpace.md),
               child: ThemeSegments(),
@@ -258,13 +277,17 @@ class _SidebarItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final p = context.palette;
+    final shape = p.preset == null
+        ? const RoundedRectangleBorder(borderRadius: AppRadius.softAll)
+        : ThemeDesign.of(p.preset).frame(BorderSide.none, scale: .52);
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.md, vertical: 2),
       child: Material(
         color: selected ? context.palette.selection : Colors.transparent,
-        borderRadius: AppRadius.softAll,
+        shape: shape,
         child: InkWell(
-          borderRadius: AppRadius.softAll,
+          customBorder: shape,
           onTap: onTap,
           child: Semantics(
             selected: selected,
@@ -277,7 +300,7 @@ class _SidebarItem extends StatelessWidget {
                   height: 22,
                   margin: const EdgeInsetsDirectional.only(start: 2),
                   decoration: BoxDecoration(
-                    gradient: selected ? AppGradients.emberDiagonal : null,
+                    gradient: selected ? p.actionDiagonal : null,
                     borderRadius: AppRadius.pillAll,
                   ),
                 ),

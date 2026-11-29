@@ -15,6 +15,7 @@ import '../../design/components/states.dart';
 import '../../design/components/theme_artwork.dart';
 import '../../design/sigils.dart';
 import '../../design/tokens.dart';
+import '../../design/theme_design.dart';
 import '../settings/theme_picker.dart';
 import '../../l10n/content.dart';
 import '../quests/quest_tile.dart';
@@ -142,89 +143,84 @@ class _Hero extends ConsumerWidget {
       ConditionLabel.strained => (l10n.conditionStrained, l10n.conditionStrainedHelp, context.palette.accent),
     };
 
+    final palette = context.palette;
+    final preset = palette.preset;
+    final design = ThemeDesign.of(preset);
+    final portrait = XpRing(
+      fraction: level.fraction,
+      size: 108,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(colors: [context.palette.glow, context.palette.sunken]),
+        ),
+        child: Center(child: PortraitSigil(p.portrait, size: 38)),
+      ),
+    );
+    final identity = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: UserText(
+                p.characterName.isEmpty ? l10n.appName : p.characterName,
+                style: text.headlineSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const ThemeMenuButton(),
+            IconButton(
+              tooltip: l10n.navSettings,
+              visualDensity: VisualDensity.compact,
+              onPressed: () => context.push('/settings'),
+              icon: const Icon(Icons.settings_outlined, size: 20),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.xs),
+        Wrap(
+          spacing: AppSpace.xs + 2,
+          runSpacing: AppSpace.xs + 2,
+          children: [
+            LevelSeal(level: f.number(level.step), caption: l10n.levelLabel),
+            if (p.equippedTitle != null)
+              Pill(l10n.titleName(p.equippedTitle!), color: context.palette.gold, icon: Icons.workspace_premium),
+            if (state.characterClass != null)
+              Pill(l10n.className(state.characterClass!), color: context.palette.arcane, icon: Icons.shield_moon),
+          ],
+        ),
+        if (state.characterClass == null) ...[
+          const SizedBox(height: AppSpace.xs),
+          Text(l10n.classUnrevealed, style: text.bodySmall),
+        ],
+      ],
+    );
+    const gap = SizedBox(height: AppSpace.md, width: AppSpace.lg);
+    Widget profileRow({bool portraitAtEnd = false}) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!portraitAtEnd) ...[portrait, gap],
+        Expanded(child: identity),
+        if (portraitAtEnd) ...[gap, portrait],
+      ],
+    );
+    final head = switch (design.hero) {
+      HeroArrangement.landscape => [ThemeBanner(preset: preset!, portrait: portrait), gap, identity],
+      HeroArrangement.folio => [profileRow(portraitAtEnd: true), gap, ThemeBanner(preset: preset!)],
+      HeroArrangement.crest => [ThemeBanner(preset: preset!), gap, profileRow()],
+      HeroArrangement.citadel => [profileRow(), gap, ThemeBanner(preset: preset!)],
+      HeroArrangement.standard => [profileRow()],
+    };
+
     return Panel(
-      accent: context.palette.accent,
+      accent: palette.accent,
       padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.lg, AppSpace.xl, AppSpace.lg, AppSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (context.palette.preset case final preset?) ...[
-            ThemeBanner(preset: preset),
-            const SizedBox(height: AppSpace.lg),
-          ],
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              XpRing(
-                fraction: level.fraction,
-                size: 108,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [context.palette.glow, context.palette.sunken]),
-                  ),
-                  child: Center(
-                    child: Icon(
-                      portraitGlyphs[p.portrait] ?? Icons.castle_outlined,
-                      color: context.palette.ink,
-                      size: 38,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpace.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: UserText(
-                            p.characterName.isEmpty ? l10n.appName : p.characterName,
-                            style: text.headlineSmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const ThemeMenuButton(),
-                        IconButton(
-                          tooltip: l10n.navSettings,
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => context.push('/settings'),
-                          icon: const Icon(Icons.settings_outlined, size: 20),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpace.xs),
-                    Wrap(
-                      spacing: AppSpace.xs + 2,
-                      runSpacing: AppSpace.xs + 2,
-                      children: [
-                        LevelSeal(level: f.number(level.step), caption: l10n.levelLabel),
-                        if (p.equippedTitle != null)
-                          Pill(
-                            l10n.titleName(p.equippedTitle!),
-                            color: context.palette.gold,
-                            icon: Icons.workspace_premium,
-                          ),
-                        if (state.characterClass != null)
-                          Pill(
-                            l10n.className(state.characterClass!),
-                            color: context.palette.arcane,
-                            icon: Icons.shield_moon,
-                          ),
-                      ],
-                    ),
-                    if (state.characterClass == null) ...[
-                      const SizedBox(height: AppSpace.xs),
-                      Text(l10n.classUnrevealed, style: text.bodySmall),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
+          ...head,
           const SizedBox(height: AppSpace.lg),
           XpBar(fraction: level.fraction, semanticsLabel: l10n.characterLevel(f.number(level.step))),
           const SizedBox(height: AppSpace.sm),

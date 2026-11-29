@@ -10,6 +10,7 @@ import '../../design/components/game.dart';
 import '../../design/components/motion.dart';
 import '../../design/components/seal.dart';
 import '../../design/tokens.dart';
+import '../../design/theme_design.dart';
 import '../../l10n/content.dart';
 import 'complete_flow.dart';
 import 'quest_timer.dart';
@@ -53,13 +54,14 @@ class QuestTile extends ConsumerWidget {
     final fill = done
         ? p.sunken.withValues(alpha: p.isDark ? 0.5 : 0.6)
         : (p.isDark ? p.surfaceHigh.withValues(alpha: 0.55) : p.surfaceTop);
+    final edge = BorderSide(color: done ? p.hairline.withValues(alpha: 0.5) : p.hairline);
+    final frame = p.preset == null
+        ? RoundedRectangleBorder(borderRadius: AppRadius.softAll, side: edge)
+        : ThemeDesign.of(p.preset).frame(edge, scale: .58);
     return Pressable(
       child: Material(
         color: fill,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.softAll,
-          side: BorderSide(color: done ? p.hairline.withValues(alpha: 0.5) : p.hairline),
-        ),
+        shape: frame,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => context.push('/quest/${q.id}'),

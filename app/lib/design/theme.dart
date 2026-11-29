@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'tokens.dart';
+import 'theme_design.dart';
 import 'typography.dart';
 
 /// Builds the theme for [locale] from a [Palette] (dark "Ashen Codex" or
-/// light "Vellum"). Component shapes are shared; only colours differ.
+/// light "Vellum"). Presets also specify the shape of app chrome.
 ThemeData buildAppTheme(Locale locale, Palette p) {
   final type = LocaleTypography.forLocale(locale);
   final text = type.textTheme(p);
@@ -42,8 +43,11 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
   );
 
   final hairlineSide = BorderSide(color: p.hairline);
-  const softShape = RoundedRectangleBorder(borderRadius: AppRadius.softAll);
-  const pillShape = StadiumBorder();
+  final design = ThemeDesign.of(p.preset);
+  final softShape = p.preset == null
+      ? const RoundedRectangleBorder(borderRadius: AppRadius.softAll)
+      : design.frame(BorderSide.none, scale: .75);
+  final pillShape = p.preset == null ? const StadiumBorder() : design.frame(BorderSide.none, scale: .85);
   final buttonText = text.labelLarge!;
   final overlay = p.isDark
       ? const SystemUiOverlayStyle(
@@ -89,7 +93,7 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
       color: p.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll, side: hairlineSide),
+      shape: design.frame(hairlineSide),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -169,7 +173,7 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
         side: WidgetStatePropertyAll(hairlineSide),
-        shape: const WidgetStatePropertyAll(softShape),
+        shape: WidgetStatePropertyAll(softShape),
         backgroundColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? p.selection : p.sunken,
         ),

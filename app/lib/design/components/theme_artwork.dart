@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme_style.dart';
+import '../theme_design.dart';
 import '../tokens.dart';
 
 /// Static illustrations shared by the theme picker and the character sheet.
@@ -27,35 +28,59 @@ class ThemeArtwork extends StatelessWidget {
 
 /// An illustrated plate at the top of the character sheet.
 class ThemeBanner extends StatelessWidget {
-  const ThemeBanner({super.key, required this.preset});
+  const ThemeBanner({super.key, required this.preset, this.portrait});
 
   final ThemePreset preset;
+  final Widget? portrait;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final design = ThemeDesign.of(preset);
+    final direction = Directionality.of(context);
+    final frame = design.frame(BorderSide(color: p.accent.withValues(alpha: .48)), scale: .8);
+    final (height, focus) = switch (design.hero) {
+      HeroArrangement.landscape => (128.0, AlignmentDirectional.centerEnd),
+      HeroArrangement.folio => (86.0, AlignmentDirectional.centerStart),
+      HeroArrangement.citadel => (103.0, AlignmentDirectional.centerEnd),
+      _ => (110.0, AlignmentDirectional.center),
+    };
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.softAll,
-        border: Border.all(color: p.hairline),
+      decoration: ShapeDecoration(
+        shape: frame,
         gradient: LinearGradient(
-          begin: AlignmentDirectional.centerStart,
-          end: AlignmentDirectional.centerEnd,
-          colors: [p.sunken, p.accentContainer, p.sunken],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [p.sunken, p.glow, p.accentContainer],
         ),
       ),
-      child: SizedBox(
-        height: 76,
-        child: Row(
-          children: [
-            Expanded(
-              child: Divider(color: p.accent.withValues(alpha: 0.28), indent: AppSpace.lg),
-            ),
-            SizedBox(width: 142, child: ThemeArtwork(preset: preset)),
-            Expanded(
-              child: Divider(color: p.accent.withValues(alpha: 0.28), endIndent: AppSpace.lg),
-            ),
-          ],
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: frame, textDirection: direction),
+        child: SizedBox(
+          height: height,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              CustomPaint(
+                painter: ThemeEngraving(preset: preset, color: p.accent.withValues(alpha: .55)),
+              ),
+              if (portrait != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.sm, AppSpace.xs, AppSpace.sm, AppSpace.xs),
+                  child: Row(
+                    children: [
+                      portrait!,
+                      Expanded(child: ThemeArtwork(preset: preset)),
+                    ],
+                  ),
+                )
+              else
+                Align(
+                  alignment: focus,
+                  child: FractionallySizedBox(widthFactor: .72, heightFactor: .9, child: ThemeArtwork(preset: preset)),
+                ),
+            ],
+          ),
         ),
       ),
     );

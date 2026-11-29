@@ -14,6 +14,8 @@ import 'package:wyrd/data/repositories/quest_repository.dart';
 import 'package:wyrd/data/repositories/settings_repository.dart';
 import 'package:wyrd/design/components/theme_artwork.dart';
 import 'package:wyrd/design/theme_style.dart';
+import 'package:wyrd/design/theme_design.dart';
+import 'package:wyrd/design/sigils.dart';
 
 /// [locale] pins the app language; null follows the (test) device.
 Future<AppDatabase> _seeded(Locale? locale, {ThemePreference theme = ThemePreference.system}) async {
@@ -122,8 +124,16 @@ void main() {
     await tester.runAsync(() => settings.updateThemes((_) => ThemeLibrary(selected: ThemePreset.rivendell.name)));
     await _pump(tester, db);
 
-    ThemePreset banner() => tester.widget<ThemeBanner>(find.byType(ThemeBanner)).preset;
-    expect(banner(), ThemePreset.rivendell);
+    ThemeBanner banner() => tester.widget<ThemeBanner>(find.byType(ThemeBanner));
+    Finder engraving(ThemePreset preset) => find.byWidgetPredicate(
+      (widget) =>
+          widget is CustomPaint &&
+          widget.painter is ThemeEngraving &&
+          (widget.painter! as ThemeEngraving).preset == preset,
+    );
+    expect(banner().preset, ThemePreset.rivendell);
+    expect(banner().portrait, isNotNull);
+    expect(engraving(ThemePreset.rivendell), findsWidgets);
     expect(find.text('Arin'), findsOneWidget);
 
     Future<void> change(ThemePreset? preset) async {
@@ -135,9 +145,14 @@ void main() {
     }
 
     await change(ThemePreset.waterTribe);
-    expect(banner(), ThemePreset.waterTribe);
+    expect(banner().preset, ThemePreset.waterTribe);
+    await change(ThemePreset.sith);
+    expect(banner().preset, ThemePreset.sith);
+    expect(banner().portrait, isNull);
+    expect(engraving(ThemePreset.rivendell), findsNothing);
+    expect(engraving(ThemePreset.sith), findsWidgets);
     expect(find.text('Arin'), findsOneWidget);
-    expect(find.byIcon(Icons.castle_outlined), findsOneWidget);
+    expect(tester.widget<PortraitSigil>(find.byType(PortraitSigil)).id, 'tower');
     await change(null);
     expect(find.byType(ThemeBanner), findsNothing);
 

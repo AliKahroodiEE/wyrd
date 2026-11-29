@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:wyrd_engine/wyrd_engine.dart';
 
 import '../tokens.dart';
+import '../theme_design.dart';
 import 'motion.dart';
 
 /// Circular XP ring with an ember sweep, drawn around [child] (the portrait).
@@ -250,21 +251,27 @@ class GlowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
+    final p = context.palette;
+    final silhouette = p.preset == null
+        ? const StadiumBorder()
+        : ThemeDesign.of(p.preset).frame(BorderSide.none, scale: .65);
     return Opacity(
       opacity: enabled ? 1 : 0.45,
       child: Pressable(
         enabled: enabled,
         scale: 0.97,
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: context.palette.actionGradient,
-            borderRadius: AppRadius.pillAll,
-            boxShadow: enabled ? AppShadows.glow(context.palette.accent, strength: 0.35, blur: 16) : null,
+          decoration: ShapeDecoration(
+            gradient: p.actionGradient,
+            shape: silhouette,
+            shadows: enabled ? AppShadows.glow(p.accent, strength: 0.35, blur: 16) : null,
           ),
           child: Material(
             type: MaterialType.transparency,
+            shape: silhouette,
+            clipBehavior: Clip.antiAlias,
             child: InkWell(
-              borderRadius: AppRadius.pillAll,
+              customBorder: silhouette,
               onTap: onPressed,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 50),
