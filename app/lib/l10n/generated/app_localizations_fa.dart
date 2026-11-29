@@ -1539,6 +1539,48 @@ class AppLocalizationsFa extends AppLocalizations {
   String get themePresets => 'پالت‌های رنگی';
 
   @override
+  String get themePackHogwarts => 'هاگوارتز';
+
+  @override
+  String get themePackAvatar => 'آواتار: آخرین بادافزار';
+
+  @override
+  String get themePackMiddleEarth => 'ارباب حلقه‌ها';
+
+  @override
+  String get themePackStarWars => 'جنگ ستارگان';
+
+  @override
+  String get themeWaterTribe => 'قبیلهٔ آب';
+
+  @override
+  String get themeEarthKingdom => 'پادشاهی خاک';
+
+  @override
+  String get themeFireNation => 'ملت آتش';
+
+  @override
+  String get themeAirNomads => 'کوچ‌نشینان باد';
+
+  @override
+  String get themeShire => 'شایر';
+
+  @override
+  String get themeRivendell => 'ریوندل';
+
+  @override
+  String get themeMordor => 'موردور';
+
+  @override
+  String get themeJedi => 'جدای';
+
+  @override
+  String get themeSith => 'سیث';
+
+  @override
+  String get themeTatooine => 'تاتویین';
+
+  @override
   String get themeOriginal => 'طرح اصلی ویرد';
 
   @override

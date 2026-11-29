@@ -6,7 +6,6 @@ import '../../app/providers.dart';
 import '../../design/theme.dart';
 import '../../design/theme_style.dart';
 import '../../design/tokens.dart';
-import '../../l10n/generated/app_localizations.dart';
 
 class ThemeLibraryPicker extends ConsumerWidget {
   const ThemeLibraryPicker({super.key});
@@ -55,13 +54,6 @@ class ThemeLibraryPicker extends ConsumerWidget {
     );
   }
 
-  String _houseLabel(AppLocalizations l10n, HouseTheme house) => switch (house) {
-    HouseTheme.gryffindor => l10n.themeGryffindor,
-    HouseTheme.slytherin => l10n.themeSlytherin,
-    HouseTheme.ravenclaw => l10n.themeRavenclaw,
-    HouseTheme.hufflepuff => l10n.themeHufflepuff,
-  };
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -76,24 +68,16 @@ class ThemeLibraryPicker extends ConsumerWidget {
       children: [
         Text(l10n.themePresets, style: text.labelMedium),
         const SizedBox(height: AppSpace.sm),
-        Wrap(
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.xs,
-          children: [
-            ChoiceChip(
-              label: Text(l10n.themeOriginal),
-              selected: library.active == null,
-              onSelected: (_) => select(null),
-            ),
-            for (final house in HouseTheme.values)
-              ChoiceChip(
-                avatar: _Swatch(house.style.accent),
-                label: Text(_houseLabel(l10n, house)),
-                selected: library.selected == house.name,
-                onSelected: (_) => select(house.name),
-              ),
-          ],
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ChoiceChip(
+            label: Text(l10n.themeOriginal),
+            selected: library.active == null,
+            onSelected: (_) => select(null),
+          ),
         ),
+        for (final pack in ThemePack.values)
+          _PresetPack(key: PageStorageKey(pack), pack: pack, selected: library.selected, onSelected: select),
         const SizedBox(height: AppSpace.lg),
         Text(l10n.themeCustomHeading, style: text.labelMedium),
         for (final theme in library.custom)
@@ -129,6 +113,180 @@ class ThemeLibraryPicker extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _PresetPack extends StatelessWidget {
+  const _PresetPack({super.key, required this.pack, required this.selected, required this.onSelected});
+
+  final ThemePack pack;
+  final String? selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final presets = ThemePreset.values.where((preset) => preset.pack == pack);
+    final (title, icon) = switch (pack) {
+      ThemePack.hogwarts => (l10n.themePackHogwarts, Icons.auto_fix_high_rounded),
+      ThemePack.avatar => (l10n.themePackAvatar, Icons.air_rounded),
+      ThemePack.middleEarth => (l10n.themePackMiddleEarth, Icons.landscape_outlined),
+      ThemePack.starWars => (l10n.themePackStarWars, Icons.auto_awesome_outlined),
+    };
+    return ExpansionTile(
+      tilePadding: EdgeInsetsDirectional.zero,
+      childrenPadding: const EdgeInsetsDirectional.only(bottom: AppSpace.md),
+      initiallyExpanded: presets.any((preset) => preset.name == selected),
+      leading: Icon(icon, color: context.palette.accent),
+      title: Text(title),
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final minimumWidth = MediaQuery.textScalerOf(context).scale(145);
+            final available = ((constraints.maxWidth + AppSpace.sm) / (minimumWidth + AppSpace.sm)).floor();
+            final columns = available >= presets.length
+                ? presets.length
+                : available >= 2
+                ? 2
+                : 1;
+            final width = (constraints.maxWidth - (columns - 1) * AppSpace.sm) / columns;
+            return SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
+                children: [
+                  for (final preset in presets)
+                    SizedBox(
+                      width: width,
+                      child: _PresetCard(
+                        preset: preset,
+                        selected: selected == preset.name,
+                        onTap: () => onSelected(preset.name),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _PresetCard extends StatelessWidget {
+  const _PresetCard({required this.preset, required this.selected, required this.onTap});
+
+  final ThemePreset preset;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    final (label, icon) = switch (preset) {
+      ThemePreset.gryffindor => (l10n.themeGryffindor, Icons.shield_outlined),
+      ThemePreset.slytherin => (l10n.themeSlytherin, Icons.bolt_outlined),
+      ThemePreset.ravenclaw => (l10n.themeRavenclaw, Icons.auto_stories_outlined),
+      ThemePreset.hufflepuff => (l10n.themeHufflepuff, Icons.grass_rounded),
+      ThemePreset.waterTribe => (l10n.themeWaterTribe, Icons.water_drop_outlined),
+      ThemePreset.earthKingdom => (l10n.themeEarthKingdom, Icons.terrain_rounded),
+      ThemePreset.fireNation => (l10n.themeFireNation, Icons.local_fire_department_outlined),
+      ThemePreset.airNomads => (l10n.themeAirNomads, Icons.air_rounded),
+      ThemePreset.shire => (l10n.themeShire, Icons.eco_outlined),
+      ThemePreset.rivendell => (l10n.themeRivendell, Icons.forest_outlined),
+      ThemePreset.mordor => (l10n.themeMordor, Icons.volcano_outlined),
+      ThemePreset.jedi => (l10n.themeJedi, Icons.light_mode_outlined),
+      ThemePreset.sith => (l10n.themeSith, Icons.dark_mode_outlined),
+      ThemePreset.tatooine => (l10n.themeTatooine, Icons.wb_sunny_outlined),
+    };
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? palette.accentContainer : palette.sunken,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.softAll,
+          side: BorderSide(color: selected ? palette.accent : palette.hairline, width: selected ? 2 : 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ExcludeSemantics(
+                child: SizedBox(
+                  height: 52,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final base in [Palette.light, Palette.dark])
+                        Expanded(
+                          child: _PaletteSample(palette: base.styled(preset.style), icon: icon),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.md, vertical: AppSpace.sm),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(label, style: Theme.of(context).textTheme.labelLarge)),
+                      if (selected) ...[
+                        const SizedBox(width: AppSpace.xs),
+                        Icon(Icons.check_rounded, size: 18, color: palette.accent),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PaletteSample extends StatelessWidget {
+  const _PaletteSample({required this.palette, required this.icon});
+
+  final Palette palette;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: palette.canvas,
+    child: DecoratedBox(
+      decoration: BoxDecoration(gradient: palette.backdrop),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsetsDirectional.all(AppSpace.xs),
+          decoration: BoxDecoration(
+            gradient: palette.surfaceGradient,
+            borderRadius: AppRadius.sharpAll,
+            border: Border.all(color: palette.hairline),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: palette.accent, size: 15),
+              const SizedBox(width: AppSpace.xs),
+              DecoratedBox(
+                decoration: BoxDecoration(gradient: palette.actionGradient, borderRadius: AppRadius.pillAll),
+                child: const SizedBox(width: 16, height: 4),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _Swatch extends StatelessWidget {

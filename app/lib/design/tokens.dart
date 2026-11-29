@@ -191,7 +191,12 @@ class Palette extends ThemeExtension<Palette> {
   Palette styled(ThemeStyle? style) {
     if (style == null) return this;
     final target = isDark ? Colors.white : Colors.black;
-    Color tintSurface(Color color, double amount) => Color.lerp(color, style.tint, amount)!;
+    final presetCanvas = isDark ? style.darkCanvas : style.lightCanvas;
+    Color tintSurface(Color color, double amount) {
+      final base = presetCanvas == null ? color : Color.lerp(color, presetCanvas, 0.55)!;
+      return Color.lerp(base, style.tint, amount)!;
+    }
+
     final tintedSurface = tintSurface(surface, isDark ? 0.22 : 0.08);
     final tintedHigh = tintSurface(surfaceHigh, isDark ? 0.24 : 0.1);
     final foreground = _ensureContrast(style.accent, tintedHigh, target);
@@ -201,7 +206,7 @@ class Palette extends ThemeExtension<Palette> {
     final filledEnd = _ensureContrast(Color.lerp(style.accent, style.highlight, 0.55)!, Colors.white, Colors.black);
     return Palette._(
       brightness: brightness,
-      canvas: tintSurface(canvas, isDark ? 0.15 : 0.11),
+      canvas: presetCanvas ?? tintSurface(canvas, isDark ? 0.15 : 0.11),
       sunken: tintSurface(sunken, isDark ? 0.20 : 0.1),
       surface: tintedSurface,
       surfaceHigh: tintedHigh,

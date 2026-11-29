@@ -1552,6 +1552,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themePresets => 'Color palettes';
 
   @override
+  String get themePackHogwarts => 'Hogwarts';
+
+  @override
+  String get themePackAvatar => 'Avatar: The Last Airbender';
+
+  @override
+  String get themePackMiddleEarth => 'The Lord of the Rings';
+
+  @override
+  String get themePackStarWars => 'Star Wars';
+
+  @override
+  String get themeWaterTribe => 'Water Tribe';
+
+  @override
+  String get themeEarthKingdom => 'Earth Kingdom';
+
+  @override
+  String get themeFireNation => 'Fire Nation';
+
+  @override
+  String get themeAirNomads => 'Air Nomads';
+
+  @override
+  String get themeShire => 'The Shire';
+
+  @override
+  String get themeRivendell => 'Rivendell';
+
+  @override
+  String get themeMordor => 'Mordor';
+
+  @override
+  String get themeJedi => 'Jedi';
+
+  @override
+  String get themeSith => 'Sith';
+
+  @override
+  String get themeTatooine => 'Tatooine';
+
+  @override
   String get themeOriginal => 'Wyrd original';
 
   @override
