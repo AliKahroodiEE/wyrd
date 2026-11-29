@@ -190,10 +190,16 @@ class ThemeLibrary {
   final String? selected;
   final List<CustomTheme> custom;
 
-  ThemeStyle? get active {
+  ThemePreset? get preset {
     for (final preset in ThemePreset.values) {
-      if (preset.name == selected) return preset.style;
+      if (preset.name == selected) return preset;
     }
+    return null;
+  }
+
+  ThemeStyle? get active {
+    final builtIn = preset;
+    if (builtIn != null) return builtIn.style;
     for (final theme in custom) {
       if (theme.id == selected) return theme.style;
     }

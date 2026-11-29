@@ -12,6 +12,7 @@ import '../../design/components/motion.dart';
 import '../../design/components/panel.dart';
 import '../../design/components/progress.dart';
 import '../../design/components/states.dart';
+import '../../design/components/theme_artwork.dart';
 import '../../design/sigils.dart';
 import '../../design/tokens.dart';
 import '../settings/theme_picker.dart';
@@ -147,6 +148,10 @@ class _Hero extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (context.palette.preset case final preset?) ...[
+            ThemeBanner(preset: preset),
+            const SizedBox(height: AppSpace.lg),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

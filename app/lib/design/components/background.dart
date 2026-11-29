@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import 'theme_artwork.dart';
 
 /// App backdrop: the canvas, a soft glow high at the start edge, a fainter
 /// one low at the end edge, and a scatter of still embers (dark) or
@@ -44,6 +45,23 @@ class _BackdropPainter extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..shader = palette.backdrop.createShader(rect, textDirection: direction));
     canvas.drawRect(rect, Paint()..shader = palette.backdropLow.createShader(rect, textDirection: direction));
+
+    final preset = palette.preset;
+    if (preset != null) {
+      // The illustrated end of the backdrop is partially framed by the app.
+      // Keep it quiet behind content and keep the same shape in RTL.
+      final width = size.width.clamp(0.0, 430.0).toDouble();
+      final height = math.min(width * 0.62, size.height);
+      canvas.save();
+      if (direction == TextDirection.ltr) canvas.translate(size.width - width, 0);
+      ThemeArtworkPainter(
+        preset: preset,
+        ink: palette.accent.withValues(alpha: 0.14),
+        highlight: palette.flame.withValues(alpha: 0.12),
+      ).paint(canvas, Size(width, height));
+      canvas.restore();
+      return;
+    }
 
     // Fixed seed: the same sky every time, denser near the top.
     final rnd = math.Random(11);

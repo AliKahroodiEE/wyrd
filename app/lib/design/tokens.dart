@@ -53,6 +53,7 @@ class Palette extends ThemeExtension<Palette> {
     required this.vitality,
     required this.social,
     required this.cardShadow,
+    this.preset,
     this.action = AppColors.crimson,
     this.actionEnd = AppColors.emberGlow,
     this.onAction = AppColors.onAccent,
@@ -125,6 +126,7 @@ class Palette extends ThemeExtension<Palette> {
   );
 
   final Brightness brightness;
+  final ThemePreset? preset;
 
   // Surfaces.
   final Color canvas;
@@ -188,7 +190,7 @@ class Palette extends ThemeExtension<Palette> {
           colors: [action, actionEnd],
         );
 
-  Palette styled(ThemeStyle? style) {
+  Palette styled(ThemeStyle? style, {ThemePreset? preset}) {
     if (style == null) return this;
     final target = isDark ? Colors.white : Colors.black;
     final presetCanvas = isDark ? style.darkCanvas : style.lightCanvas;
@@ -206,6 +208,7 @@ class Palette extends ThemeExtension<Palette> {
     final filledEnd = _ensureContrast(Color.lerp(style.accent, style.highlight, 0.55)!, Colors.white, Colors.black);
     return Palette._(
       brightness: brightness,
+      preset: preset,
       canvas: presetCanvas ?? tintSurface(canvas, isDark ? 0.15 : 0.11),
       sunken: tintSurface(sunken, isDark ? 0.20 : 0.1),
       surface: tintedSurface,
@@ -302,6 +305,7 @@ class Palette extends ThemeExtension<Palette> {
     Color c(Color a, Color b) => Color.lerp(a, b, t)!;
     return Palette._(
       brightness: t < 0.5 ? brightness : other.brightness,
+      preset: t < 0.5 ? preset : other.preset,
       canvas: c(canvas, other.canvas),
       sunken: c(sunken, other.sunken),
       surface: c(surface, other.surface),

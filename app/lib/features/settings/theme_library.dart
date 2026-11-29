@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
 import '../../design/theme.dart';
+import '../../design/components/theme_artwork.dart';
 import '../../design/theme_style.dart';
 import '../../design/tokens.dart';
 
@@ -185,21 +186,21 @@ class _PresetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
-    final (label, icon) = switch (preset) {
-      ThemePreset.gryffindor => (l10n.themeGryffindor, Icons.shield_outlined),
-      ThemePreset.slytherin => (l10n.themeSlytherin, Icons.bolt_outlined),
-      ThemePreset.ravenclaw => (l10n.themeRavenclaw, Icons.auto_stories_outlined),
-      ThemePreset.hufflepuff => (l10n.themeHufflepuff, Icons.grass_rounded),
-      ThemePreset.waterTribe => (l10n.themeWaterTribe, Icons.water_drop_outlined),
-      ThemePreset.earthKingdom => (l10n.themeEarthKingdom, Icons.terrain_rounded),
-      ThemePreset.fireNation => (l10n.themeFireNation, Icons.local_fire_department_outlined),
-      ThemePreset.airNomads => (l10n.themeAirNomads, Icons.air_rounded),
-      ThemePreset.shire => (l10n.themeShire, Icons.eco_outlined),
-      ThemePreset.rivendell => (l10n.themeRivendell, Icons.forest_outlined),
-      ThemePreset.mordor => (l10n.themeMordor, Icons.volcano_outlined),
-      ThemePreset.jedi => (l10n.themeJedi, Icons.light_mode_outlined),
-      ThemePreset.sith => (l10n.themeSith, Icons.dark_mode_outlined),
-      ThemePreset.tatooine => (l10n.themeTatooine, Icons.wb_sunny_outlined),
+    final label = switch (preset) {
+      ThemePreset.gryffindor => l10n.themeGryffindor,
+      ThemePreset.slytherin => l10n.themeSlytherin,
+      ThemePreset.ravenclaw => l10n.themeRavenclaw,
+      ThemePreset.hufflepuff => l10n.themeHufflepuff,
+      ThemePreset.waterTribe => l10n.themeWaterTribe,
+      ThemePreset.earthKingdom => l10n.themeEarthKingdom,
+      ThemePreset.fireNation => l10n.themeFireNation,
+      ThemePreset.airNomads => l10n.themeAirNomads,
+      ThemePreset.shire => l10n.themeShire,
+      ThemePreset.rivendell => l10n.themeRivendell,
+      ThemePreset.mordor => l10n.themeMordor,
+      ThemePreset.jedi => l10n.themeJedi,
+      ThemePreset.sith => l10n.themeSith,
+      ThemePreset.tatooine => l10n.themeTatooine,
     };
     return Semantics(
       selected: selected,
@@ -218,13 +219,13 @@ class _PresetCard extends StatelessWidget {
             children: [
               ExcludeSemantics(
                 child: SizedBox(
-                  height: 52,
+                  height: 64,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (final base in [Palette.light, Palette.dark])
                         Expanded(
-                          child: _PaletteSample(palette: base.styled(preset.style), icon: icon),
+                          child: _PaletteSample(palette: base.styled(preset.style), preset: preset),
                         ),
                     ],
                   ),
@@ -254,36 +255,19 @@ class _PresetCard extends StatelessWidget {
 }
 
 class _PaletteSample extends StatelessWidget {
-  const _PaletteSample({required this.palette, required this.icon});
+  const _PaletteSample({required this.palette, required this.preset});
 
   final Palette palette;
-  final IconData icon;
+  final ThemePreset preset;
 
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: palette.canvas,
     child: DecoratedBox(
       decoration: BoxDecoration(gradient: palette.backdrop),
-      child: Center(
-        child: Container(
-          padding: const EdgeInsetsDirectional.all(AppSpace.xs),
-          decoration: BoxDecoration(
-            gradient: palette.surfaceGradient,
-            borderRadius: AppRadius.sharpAll,
-            border: Border.all(color: palette.hairline),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: palette.accent, size: 15),
-              const SizedBox(width: AppSpace.xs),
-              DecoratedBox(
-                decoration: BoxDecoration(gradient: palette.actionGradient, borderRadius: AppRadius.pillAll),
-                child: const SizedBox(width: 16, height: 4),
-              ),
-            ],
-          ),
-        ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpace.xs),
+        child: ThemeArtwork(preset: preset, palette: palette),
       ),
     ),
   );
