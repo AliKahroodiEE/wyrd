@@ -105,9 +105,9 @@ class _CalendarDialogState extends ConsumerState<_CalendarDialog> {
                         return Padding(
                           padding: const EdgeInsets.all(2),
                           child: Material(
-                            color: selected ? AppColors.crimson : Colors.transparent,
+                            color: selected ? context.palette.action : Colors.transparent,
                             shape: CircleBorder(
-                              side: isToday && !selected ? const BorderSide(color: AppColors.ember) : BorderSide.none,
+                              side: isToday && !selected ? BorderSide(color: context.palette.accent) : BorderSide.none,
                             ),
                             child: InkWell(
                               customBorder: const CircleBorder(),
@@ -116,7 +116,7 @@ class _CalendarDialogState extends ConsumerState<_CalendarDialog> {
                                 child: Text(
                                   f.digits('$d'),
                                   style: text.bodyMedium?.copyWith(
-                                    color: selected ? AppColors.onAccent : context.palette.inkSoft,
+                                    color: selected ? context.palette.onAction : context.palette.inkSoft,
                                   ),
                                 ),
                               ),

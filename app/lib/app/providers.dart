@@ -67,6 +67,8 @@ final regionalProvider = Provider<RegionalSettings>((ref) {
   return prefs.resolve(ref.watch(deviceLocaleProvider));
 });
 
+final themeLibraryProvider = StreamProvider((ref) => ref.watch(settingsRepositoryProvider).watchThemes());
+
 final profileProvider = StreamProvider<UserProfile>((ref) => ref.watch(settingsRepositoryProvider).watchProfile());
 
 final characterStateProvider = StreamProvider<CharacterState>((ref) {

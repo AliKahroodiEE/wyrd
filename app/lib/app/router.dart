@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wyrd_engine/wyrd_engine.dart';
 
 import '../data/remote/backend.dart';
+import '../data/sync/sync_coordinator.dart';
 import '../design/components/motion.dart';
 import '../features/auth/auth_screen.dart';
 import '../features/character/character_screen.dart';
@@ -12,6 +13,7 @@ import '../features/chronicle/ledger_screen.dart';
 import '../features/guilds/guild_hall_screen.dart';
 import '../features/guilds/guilds_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/onboarding/welcome_screen.dart';
 import '../features/quests/quest_editor_screen.dart';
 import '../features/quests/quests_screen.dart';
 import '../features/settings/ai_provider_screen.dart';
@@ -31,27 +33,39 @@ bool _isSignInLinkFragment(Uri location) =>
     location.pathSegments.length == 1 && isAuthCallbackUri(Uri(query: location.pathSegments.single));
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final onboarded = ValueNotifier<bool>(ref.read(initialOnboardedProvider));
-  ref.listen(profileProvider, (_, next) {
-    final v = next.value?.onboardingComplete;
-    if (v != null) onboarded.value = v;
-  });
+  final refresh = ValueNotifier(0);
+  void refreshRoute() => refresh.value++;
+  ref.listen(profileProvider.select((p) => p.value?.onboardingComplete), (_, _) => refreshRoute());
+  ref.listen(currentUserProvider, (_, _) => refreshRoute());
+  ref.listen(accountRestoreProvider, (_, _) => refreshRoute());
 
   final router = GoRouter(
     navigatorKey: _rootKey,
-    initialLocation: onboarded.value ? '/character' : '/onboarding',
-    refreshListenable: onboarded,
+    initialLocation: ref.read(initialOnboardedProvider) ? '/character' : '/welcome',
+    refreshListenable: refresh,
     redirect: (context, state) {
-      // A sign-in that came back with an error also carries it in the URL
-      // fragment, which the web app's hash routing reads as a location. Go
-      // home instead of "Page Not Found"; the app explains the error there.
-      if (_isSignInLinkFragment(state.uri)) return onboarded.value ? '/character' : '/onboarding';
-      final atOnboarding = state.matchedLocation == '/onboarding';
-      if (!onboarded.value && !atOnboarding) return '/onboarding';
-      if (onboarded.value && atOnboarding) return '/character';
-      return null;
+      final path = state.matchedLocation;
+      final onboarded = ref.read(profileProvider).value?.onboardingComplete ?? ref.read<bool>(initialOnboardedProvider);
+      if (path == '/auth') return null;
+      if (onboarded) {
+        if (_isSignInLinkFragment(state.uri) || const {'/welcome', '/restore', '/onboarding'}.contains(path)) {
+          return '/character';
+        }
+        return null;
+      }
+      final auth = ref.read(currentUserProvider);
+      if (auth.value != null) {
+        if (ref.read(accountRestoreProvider) != AccountRestore.ready) {
+          return path == '/restore' ? null : '/restore';
+        }
+        return path == '/onboarding' ? null : '/onboarding';
+      }
+      if (path == '/onboarding' && state.uri.queryParameters['guest'] == '1' && !auth.isLoading) return null;
+      return path == '/welcome' ? null : '/welcome';
     },
     routes: [
+      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/restore', builder: (_, _) => const RestoreAccountScreen()),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(
         path: '/quest/new',
@@ -113,7 +127,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(() {
     router.dispose();
-    onboarded.dispose();
+    refresh.dispose();
   });
   return router;
 });

@@ -15,6 +15,7 @@ import '../../data/remote/backend.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../design/components/panel.dart';
 import '../../design/tokens.dart';
+import '../../design/sigils.dart';
 import '../auth/delete_account_button.dart';
 import '../install/ios_install_hint.dart';
 import '../notifications/push_tile.dart';
@@ -22,6 +23,7 @@ import 'ai_provider_screen.dart';
 import 'clear_device_button.dart';
 import 'legal_links.dart';
 import 'theme_picker.dart';
+import 'theme_library.dart';
 
 /// Settings (requirements §4.10).
 class SettingsScreen extends ConsumerWidget {
@@ -152,6 +154,24 @@ class SettingsScreen extends ConsumerWidget {
                       onSelectionChanged: (s) => setProfile((p) => p.copyWith(theme: s.first)),
                     ),
                     const SizedBox(height: AppSpace.sm),
+                    const SizedBox(height: AppSpace.lg),
+                    const ThemeLibraryPicker(),
+                    const SizedBox(height: AppSpace.lg),
+                    ExpansionTile(
+                      tilePadding: EdgeInsetsDirectional.zero,
+                      leading: Icon(portraitGlyphs[profile.portrait] ?? Icons.castle_outlined),
+                      title: Text(l10n.onbSigilTitle),
+                      subtitle: Text(portraitLabel(l10n, profile.portrait)),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(bottom: AppSpace.md),
+                          child: PortraitPicker(
+                            selected: profile.portrait,
+                            onSelected: (id) => setProfile((p) => p.copyWith(portrait: id)),
+                          ),
+                        ),
+                      ],
+                    ),
                     SwitchListTile(
                       contentPadding: EdgeInsetsDirectional.zero,
                       title: Text(l10n.reducedMotion),

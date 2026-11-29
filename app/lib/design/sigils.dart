@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:wyrd_engine/wyrd_engine.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import 'tokens.dart';
 
 /// Hand-drawn geometric sigils for the six attributes, so attribute
@@ -126,4 +127,72 @@ const portraitGlyphs = <String, IconData>{
   'blade': Icons.hardware_outlined,
   'eye': Icons.visibility_outlined,
   'star': Icons.auto_awesome_outlined,
+  'wolf': Icons.pets_outlined,
+  'sun': Icons.wb_sunny_outlined,
+  'shield': Icons.shield_outlined,
+  'mountain': Icons.terrain_outlined,
+  'leaf': Icons.eco_outlined,
+  'feather': Icons.history_edu_outlined,
+  'hourglass': Icons.hourglass_bottom_rounded,
+  'bolt': Icons.bolt_outlined,
+  'compass': Icons.explore_outlined,
+  'book': Icons.auto_stories_outlined,
+  'key': Icons.key_outlined,
+  'gem': Icons.diamond_outlined,
 };
+
+String portraitLabel(AppLocalizations l10n, String id) => switch (id) {
+  'crown' => l10n.sigilFlame,
+  'moon' => l10n.sigilMoon,
+  'blade' => l10n.sigilBlade,
+  'eye' => l10n.sigilEye,
+  'star' => l10n.sigilStar,
+  'wolf' => l10n.sigilWolf,
+  'sun' => l10n.sigilSun,
+  'shield' => l10n.sigilShield,
+  'mountain' => l10n.sigilMountain,
+  'leaf' => l10n.sigilLeaf,
+  'feather' => l10n.sigilFeather,
+  'hourglass' => l10n.sigilHourglass,
+  'bolt' => l10n.sigilBolt,
+  'compass' => l10n.sigilCompass,
+  'book' => l10n.sigilBook,
+  'key' => l10n.sigilKey,
+  'gem' => l10n.sigilGem,
+  _ => l10n.sigilTower,
+};
+
+class PortraitPicker extends StatelessWidget {
+  const PortraitPicker({super.key, required this.selected, required this.onSelected});
+
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.palette;
+    return Wrap(
+      spacing: AppSpace.sm,
+      runSpacing: AppSpace.sm,
+      children: [
+        for (final id in portraitGlyphs.keys)
+          Semantics(
+            selected: selected == id,
+            child: IconButton(
+              tooltip: portraitLabel(l10n, id),
+              isSelected: selected == id,
+              onPressed: () => onSelected(id),
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(52),
+                foregroundColor: palette.ink,
+                backgroundColor: selected == id ? palette.accentContainer : palette.sunken,
+                side: BorderSide(color: selected == id ? palette.accent : palette.hairline),
+              ),
+              icon: Icon(portraitGlyphs[id]!),
+            ),
+          ),
+      ],
+    );
+  }
+}

@@ -2822,6 +2822,354 @@ abstract class AppLocalizations {
   /// **'Reduce visual effects'**
   String get reducedEffects;
 
+  /// No description provided for @welcomeChoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to restore your character, or start a new adventure as a guest.'**
+  String get welcomeChoiceBody;
+
+  /// No description provided for @welcomeSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get welcomeSignIn;
+
+  /// No description provided for @welcomeGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as guest'**
+  String get welcomeGuest;
+
+  /// No description provided for @restoreAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring your account'**
+  String get restoreAccountTitle;
+
+  /// No description provided for @restoreAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Wyrd is checking for your character and quests before setup.'**
+  String get restoreAccountBody;
+
+  /// No description provided for @restoreAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wyrd couldn’t reach your account. Try again to restore your progress.'**
+  String get restoreAccountFailed;
+
+  /// No description provided for @themePresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Color palettes'**
+  String get themePresets;
+
+  /// No description provided for @themePackHogwarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hogwarts'**
+  String get themePackHogwarts;
+
+  /// No description provided for @themePackAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar: The Last Airbender'**
+  String get themePackAvatar;
+
+  /// No description provided for @themePackMiddleEarth.
+  ///
+  /// In en, this message translates to:
+  /// **'The Lord of the Rings'**
+  String get themePackMiddleEarth;
+
+  /// No description provided for @themePackStarWars.
+  ///
+  /// In en, this message translates to:
+  /// **'Star Wars'**
+  String get themePackStarWars;
+
+  /// No description provided for @themeWaterTribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Tribe'**
+  String get themeWaterTribe;
+
+  /// No description provided for @themeEarthKingdom.
+  ///
+  /// In en, this message translates to:
+  /// **'Earth Kingdom'**
+  String get themeEarthKingdom;
+
+  /// No description provided for @themeFireNation.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire Nation'**
+  String get themeFireNation;
+
+  /// No description provided for @themeAirNomads.
+  ///
+  /// In en, this message translates to:
+  /// **'Air Nomads'**
+  String get themeAirNomads;
+
+  /// No description provided for @themeShire.
+  ///
+  /// In en, this message translates to:
+  /// **'The Shire'**
+  String get themeShire;
+
+  /// No description provided for @themeRivendell.
+  ///
+  /// In en, this message translates to:
+  /// **'Rivendell'**
+  String get themeRivendell;
+
+  /// No description provided for @themeMordor.
+  ///
+  /// In en, this message translates to:
+  /// **'Mordor'**
+  String get themeMordor;
+
+  /// No description provided for @themeJedi.
+  ///
+  /// In en, this message translates to:
+  /// **'Jedi'**
+  String get themeJedi;
+
+  /// No description provided for @themeSith.
+  ///
+  /// In en, this message translates to:
+  /// **'Sith'**
+  String get themeSith;
+
+  /// No description provided for @themeTatooine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tatooine'**
+  String get themeTatooine;
+
+  /// No description provided for @themeOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Wyrd original'**
+  String get themeOriginal;
+
+  /// No description provided for @themeGryffindor.
+  ///
+  /// In en, this message translates to:
+  /// **'Gryffindor'**
+  String get themeGryffindor;
+
+  /// No description provided for @themeSlytherin.
+  ///
+  /// In en, this message translates to:
+  /// **'Slytherin'**
+  String get themeSlytherin;
+
+  /// No description provided for @themeRavenclaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Ravenclaw'**
+  String get themeRavenclaw;
+
+  /// No description provided for @themeHufflepuff.
+  ///
+  /// In en, this message translates to:
+  /// **'Hufflepuff'**
+  String get themeHufflepuff;
+
+  /// No description provided for @themeCustomHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom themes'**
+  String get themeCustomHeading;
+
+  /// No description provided for @themeCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a theme'**
+  String get themeCreate;
+
+  /// No description provided for @themeEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit theme'**
+  String get themeEdit;
+
+  /// No description provided for @themeDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this theme?'**
+  String get themeDeleteTitle;
+
+  /// No description provided for @themeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme name'**
+  String get themeName;
+
+  /// No description provided for @themeAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get themeAccent;
+
+  /// No description provided for @themeHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight color'**
+  String get themeHighlight;
+
+  /// No description provided for @themeTint.
+  ///
+  /// In en, this message translates to:
+  /// **'Background tint'**
+  String get themeTint;
+
+  /// No description provided for @themePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get themePreview;
+
+  /// No description provided for @themeSampleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin quest'**
+  String get themeSampleAction;
+
+  /// No description provided for @themeHexError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter six hex digits, for example #9C2738.'**
+  String get themeHexError;
+
+  /// No description provided for @themeHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get themeHue;
+
+  /// No description provided for @themeSaturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get themeSaturation;
+
+  /// No description provided for @themeLightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightness'**
+  String get themeLightness;
+
+  /// No description provided for @sigilFlame.
+  ///
+  /// In en, this message translates to:
+  /// **'Flame'**
+  String get sigilFlame;
+
+  /// No description provided for @sigilTower.
+  ///
+  /// In en, this message translates to:
+  /// **'Tower'**
+  String get sigilTower;
+
+  /// No description provided for @sigilMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Moon'**
+  String get sigilMoon;
+
+  /// No description provided for @sigilBlade.
+  ///
+  /// In en, this message translates to:
+  /// **'Blade'**
+  String get sigilBlade;
+
+  /// No description provided for @sigilEye.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye'**
+  String get sigilEye;
+
+  /// No description provided for @sigilStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get sigilStar;
+
+  /// No description provided for @sigilWolf.
+  ///
+  /// In en, this message translates to:
+  /// **'Paw'**
+  String get sigilWolf;
+
+  /// No description provided for @sigilSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get sigilSun;
+
+  /// No description provided for @sigilShield.
+  ///
+  /// In en, this message translates to:
+  /// **'Shield'**
+  String get sigilShield;
+
+  /// No description provided for @sigilMountain.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountain'**
+  String get sigilMountain;
+
+  /// No description provided for @sigilLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaf'**
+  String get sigilLeaf;
+
+  /// No description provided for @sigilFeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Quill'**
+  String get sigilFeather;
+
+  /// No description provided for @sigilHourglass.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourglass'**
+  String get sigilHourglass;
+
+  /// No description provided for @sigilBolt.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightning'**
+  String get sigilBolt;
+
+  /// No description provided for @sigilCompass.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass'**
+  String get sigilCompass;
+
+  /// No description provided for @sigilBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get sigilBook;
+
+  /// No description provided for @sigilKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get sigilKey;
+
+  /// No description provided for @sigilGem.
+  ///
+  /// In en, this message translates to:
+  /// **'Gem'**
+  String get sigilGem;
+
   /// No description provided for @themeLabel.
   ///
   /// In en, this message translates to:

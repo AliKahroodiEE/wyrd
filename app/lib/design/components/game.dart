@@ -24,7 +24,7 @@ class XpRing extends StatelessWidget {
         duration: motion(context, AppMotion.reveal),
         curve: AppMotion.emphasizedDecelerate,
         builder: (context, v, _) => CustomPaint(
-          painter: _RingPainter(v, stroke, context.palette.hairline),
+          painter: _RingPainter(v, stroke, context.palette),
           child: SizedBox.square(
             dimension: size,
             child: Padding(padding: EdgeInsets.all(stroke * 2), child: child),
@@ -36,10 +36,10 @@ class XpRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.value, this.stroke, this.track);
+  _RingPainter(this.value, this.stroke, this.palette);
   final double value;
   final double stroke;
-  final Color track;
+  final Palette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -53,7 +53,7 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
-        ..color = track,
+        ..color = palette.hairline,
     );
     if (value <= 0) return;
     final sweep = math.pi * 2 * value;
@@ -67,7 +67,7 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = stroke * 2.2
-        ..color = AppColors.ember.withValues(alpha: 0.16),
+        ..color = palette.accent.withValues(alpha: 0.16),
     );
     canvas.drawArc(
       arc,
@@ -78,15 +78,15 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = stroke
-        ..shader = const SweepGradient(
-          colors: [AppColors.crimson, AppColors.ember, AppColors.emberGlow, AppColors.crimson],
-          transform: GradientRotation(-math.pi / 2),
+        ..shader = SweepGradient(
+          colors: [palette.action, palette.accent, palette.flame, palette.action],
+          transform: const GradientRotation(-math.pi / 2),
         ).createShader(rect),
     );
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.value != value || old.track != track;
+  bool shouldRepaint(_RingPainter old) => old.value != value || old.palette != palette;
 }
 
 /// Hexagonal radar of the six attributes. Values are 0–1 shares of the
@@ -167,7 +167,7 @@ class _RadarPainter extends CustomPainter {
       shape,
       Paint()
         ..shader = RadialGradient(
-          colors: [AppColors.arcane.withValues(alpha: 0.45), AppColors.ember.withValues(alpha: 0.35)],
+          colors: [palette.arcane.withValues(alpha: 0.45), palette.accent.withValues(alpha: 0.35)],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
     canvas.drawPath(
@@ -176,7 +176,7 @@ class _RadarPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeJoin = StrokeJoin.round
-        ..color = AppColors.ember,
+        ..color = palette.accent,
     );
 
     for (var i = 0; i < 6; i++) {
@@ -222,16 +222,16 @@ class GlowFab extends StatelessWidget {
       scale: 0.94,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: AppGradients.emberDiagonal,
+          gradient: context.palette.actionDiagonal,
           borderRadius: AppRadius.softAll,
-          boxShadow: AppShadows.glow(AppColors.ember, strength: 0.5, blur: 20),
+          boxShadow: AppShadows.glow(context.palette.accent, strength: 0.5, blur: 20),
         ),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
             borderRadius: AppRadius.softAll,
             onTap: onPressed,
-            child: SizedBox.square(dimension: 58, child: Icon(icon, color: AppColors.onAccent, size: 30)),
+            child: SizedBox.square(dimension: 58, child: Icon(icon, color: context.palette.onAction, size: 30)),
           ),
         ),
       ),
@@ -257,9 +257,9 @@ class GlowButton extends StatelessWidget {
         scale: 0.97,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: AppGradients.ember,
+            gradient: context.palette.actionGradient,
             borderRadius: AppRadius.pillAll,
-            boxShadow: enabled ? AppShadows.glow(AppColors.ember, strength: 0.35, blur: 16) : null,
+            boxShadow: enabled ? AppShadows.glow(context.palette.accent, strength: 0.35, blur: 16) : null,
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -275,14 +275,14 @@ class GlowButton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (icon != null) ...[
-                        Icon(icon, color: AppColors.onAccent, size: 20),
+                        Icon(icon, color: context.palette.onAction, size: 20),
                         const SizedBox(width: AppSpace.sm),
                       ],
                       Flexible(
                         child: Text(
                           label,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.onAccent),
+                          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: context.palette.onAction),
                         ),
                       ),
                     ],

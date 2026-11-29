@@ -199,7 +199,7 @@ class RewardSheet extends ConsumerWidget {
                     gradient: RadialGradient(
                       radius: 0.5 + 0.4 * t,
                       colors: [
-                        AppColors.ember.withValues(alpha: p.isDark ? 0.34 : 0.2),
+                        p.accent.withValues(alpha: p.isDark ? 0.34 : 0.2),
                         p.arcane.withValues(alpha: p.isDark ? 0.14 : 0.08),
                         p.arcane.withValues(alpha: 0),
                       ],
@@ -211,7 +211,7 @@ class RewardSheet extends ConsumerWidget {
                     scale: 0.88 + 0.12 * t,
                     child: ShaderMask(
                       shaderCallback: (r) =>
-                          AppGradients.emberDiagonal.createShader(r, textDirection: Directionality.of(context)),
+                          context.palette.actionDiagonal.createShader(r, textDirection: Directionality.of(context)),
                       child: Text(
                         l10n.rewardTotal(f.number(v.round())),
                         style: text.displayLarge?.copyWith(color: Colors.white, fontSize: 46),

@@ -12,8 +12,8 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
   final text = type.textTheme(p);
   final scheme = ColorScheme(
     brightness: p.brightness,
-    primary: AppColors.crimson,
-    onPrimary: AppColors.onAccent,
+    primary: p.action,
+    onPrimary: p.onAction,
     primaryContainer: p.accentContainer,
     onPrimaryContainer: p.ink,
     secondary: p.inkSoft,
@@ -22,7 +22,7 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
     onSecondaryContainer: p.ink,
     tertiary: p.accent,
     onTertiary: p.canvas,
-    error: p.accent,
+    error: p.isDark ? AppColors.ember : AppColors.crimson,
     onError: AppColors.onAccent,
     surface: p.surface,
     onSurface: p.inkSoft,
@@ -93,8 +93,8 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: AppColors.crimson,
-        foregroundColor: AppColors.onAccent,
+        backgroundColor: p.action,
+        foregroundColor: p.onAction,
         disabledBackgroundColor: p.surfaceHigh,
         disabledForegroundColor: p.inkFaint,
         minimumSize: const Size(64, 48),
@@ -125,14 +125,14 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(foregroundColor: p.inkSoft, minimumSize: const Size(44, 44)),
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: AppColors.crimson,
-      foregroundColor: AppColors.onAccent,
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: p.action,
+      foregroundColor: p.onAction,
       elevation: 0,
       focusElevation: 0,
       hoverElevation: 0,
       highlightElevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.softAll),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.softAll),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -227,29 +227,25 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
     snackBarTheme: SnackBarThemeData(
       backgroundColor: p.isDark ? p.surfaceHigh : p.ink,
       contentTextStyle: text.bodyMedium!.copyWith(color: p.isDark ? p.ink : p.canvas),
-      actionTextColor: p.isDark ? p.accent : AppColors.ember,
+      actionTextColor: p.accent,
       behavior: SnackBarBehavior.floating,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.softAll, side: p.isDark ? hairlineSide : BorderSide.none),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? AppColors.onAccent : p.inkMuted,
-      ),
-      trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? AppColors.crimson : p.sunken,
-      ),
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.onAction : p.inkMuted),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.action : p.sunken),
       trackOutlineColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? AppColors.crimson : p.hairline,
+        (s) => s.contains(WidgetState.selected) ? p.action : p.hairline,
       ),
     ),
     sliderTheme: SliderThemeData(
-      activeTrackColor: AppColors.crimson,
+      activeTrackColor: p.action,
       inactiveTrackColor: p.surfaceHigh,
-      thumbColor: p.isDark ? p.ink : AppColors.crimson,
-      overlayColor: AppColors.ember.withValues(alpha: 0.2),
+      thumbColor: p.isDark ? p.ink : p.action,
+      overlayColor: p.accent.withValues(alpha: 0.2),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.crimson, linearTrackColor: p.surfaceHigh),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: p.action, linearTrackColor: p.surfaceHigh),
     listTileTheme: ListTileThemeData(
       iconColor: p.inkMuted,
       textColor: p.inkSoft,
@@ -280,10 +276,10 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: p.accent,
-      selectionColor: AppColors.ember.withValues(alpha: 0.28),
+      selectionColor: p.accent.withValues(alpha: 0.28),
       selectionHandleColor: p.accent,
     ),
-    focusColor: AppColors.ember.withValues(alpha: 0.24),
+    focusColor: p.accent.withValues(alpha: 0.24),
     hoverColor: p.ink.withValues(alpha: 0.06),
     highlightColor: Colors.transparent,
     pageTransitionsTheme: const PageTransitionsTheme(
