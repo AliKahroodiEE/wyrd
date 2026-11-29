@@ -7,6 +7,7 @@ import '../data/remote/backend.dart';
 import '../data/sync/sync_coordinator.dart';
 import '../data/repositories/settings_repository.dart';
 import '../design/theme.dart';
+import '../design/theme_style.dart';
 import '../design/tokens.dart';
 import '../features/auth/auth_errors.dart';
 import '../features/auth/sign_in_link.dart';
@@ -14,6 +15,8 @@ import '../features/reminders/reminder_coordinator.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'providers.dart';
 import 'router.dart';
+
+final initialThemeLibraryProvider = Provider<ThemeLibrary>((ref) => const ThemeLibrary());
 
 class WyrdApp extends ConsumerStatefulWidget {
   const WyrdApp({super.key});
@@ -64,6 +67,8 @@ class _WyrdAppState extends ConsumerState<WyrdApp> {
     final reducedMotion = ref.watch(profileProvider.select((p) => p.value?.reducedMotion ?? false));
     final theme =
         ref.watch(profileProvider.select((p) => p.value?.theme)) ?? ref.watch<ThemePreference>(initialThemeProvider);
+    final style =
+        (ref.watch(themeLibraryProvider).value ?? ref.watch<ThemeLibrary>(initialThemeLibraryProvider)).active;
     return MaterialApp.router(
       scaffoldMessengerKey: _messenger,
       debugShowCheckedModeBanner: false,
@@ -72,8 +77,8 @@ class _WyrdAppState extends ConsumerState<WyrdApp> {
       locale: regional.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: buildAppTheme(regional.locale, Palette.light),
-      darkTheme: buildAppTheme(regional.locale, Palette.dark),
+      theme: buildAppTheme(regional.locale, Palette.light.styled(style)),
+      darkTheme: buildAppTheme(regional.locale, Palette.dark.styled(style)),
       themeMode: switch (theme) {
         ThemePreference.system => ThemeMode.system,
         ThemePreference.light => ThemeMode.light,

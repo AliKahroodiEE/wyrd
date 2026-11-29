@@ -6,6 +6,7 @@ import 'package:wyrd_engine/wyrd_engine.dart';
 import '../../app/providers.dart';
 import '../../core/locale/locale_registry.dart';
 import '../../data/models.dart';
+import '../../data/remote/backend.dart';
 import '../../design/components/background.dart';
 import '../../design/components/game.dart';
 import '../../design/sigils.dart';
@@ -113,6 +114,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    final isGuest = ref.watch(currentUserProvider).value == null;
     final steps = [_language, _identity, _areasStep, _firstQuest, _howItWorks];
     return Scaffold(
       body: AppBackground(
@@ -126,10 +128,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.xl, AppSpace.lg, AppSpace.xl, 0),
                     child: Row(
                       children: [
-                        if (_step > 0)
+                        if (_step < 4 && (_step > 0 || isGuest))
                           IconButton(
                             tooltip: l10n.actionBack,
-                            onPressed: () => setState(() => _step--),
+                            onPressed: _step == 0 ? () => context.go('/welcome') : () => setState(() => _step--),
                             icon: const BackButtonIcon(),
                           ),
                         const Spacer(),
@@ -176,7 +178,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(colors: [context.palette.glow, context.palette.sunken]),
               ),
-              child: const Center(child: Icon(Icons.local_fire_department_rounded, size: 54, color: AppColors.ember)),
+              child: Center(child: Icon(Icons.local_fire_department_rounded, size: 54, color: context.palette.accent)),
             ),
           ),
         ),
@@ -221,31 +223,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: AppSpace.lg),
         Text(l10n.onbSigilTitle, style: text.labelSmall),
         const SizedBox(height: AppSpace.md),
-        Wrap(
-          spacing: AppSpace.md,
-          runSpacing: AppSpace.md,
-          children: [
-            for (final e in portraitGlyphs.entries)
-              Semantics(
-                selected: _portrait == e.key,
-                button: true,
-                label: e.key,
-                child: InkResponse(
-                  onTap: () => setState(() => _portrait = e.key),
-                  child: Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _portrait == e.key ? context.palette.accentContainer : context.palette.sunken,
-                      border: Border.all(color: _portrait == e.key ? AppColors.ember : context.palette.hairline),
-                    ),
-                    child: Icon(e.value, color: context.palette.ink),
-                  ),
-                ),
-              ),
-          ],
-        ),
+        PortraitPicker(selected: _portrait, onSelected: (id) => setState(() => _portrait = id)),
         const SizedBox(height: AppSpace.xxl),
         GlowButton(onPressed: _name.text.trim().isEmpty ? null : _saveIdentity, label: l10n.actionContinue),
       ],

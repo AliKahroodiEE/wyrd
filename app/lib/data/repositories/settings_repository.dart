@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 
 import '../../core/locale/regional_settings.dart';
+import '../../design/theme_style.dart';
 import '../db/database.dart';
 
 /// Light, dark, or whatever the device uses.
@@ -167,6 +168,7 @@ class SettingsRepository {
   final AppDatabase _db;
   static const _profileKey = 'profile';
   static const _regionalKey = 'regional';
+  static const _themesKey = 'appearance_themes';
 
   Stream<UserProfile> watchProfile() =>
       _watch(_profileKey).map((v) => v == null ? const UserProfile() : UserProfile.fromJson(v));
@@ -179,6 +181,15 @@ class SettingsRepository {
   Future<void> saveProfile(UserProfile p) => _write(_profileKey, p.toJson());
 
   Future<void> updateProfile(UserProfile Function(UserProfile) change) async => saveProfile(change(await profile()));
+
+  /// Older app versions always created a quest before finishing onboarding.
+  /// Include archived and deleted quests when recognizing a returning account.
+  Future<void> finishOnboardingIfQuestsExist() => _db.transaction(() async {
+    final current = await profile();
+    if (current.onboardingComplete) return;
+    final quest = await (_db.select(_db.quests)..limit(1)).getSingleOrNull();
+    if (quest != null) await saveProfile(current.copyWith(onboardingComplete: true));
+  });
 
   /// Regional choices; empty until the user changes something, so the app
   /// follows the device language by default.
@@ -194,6 +205,14 @@ class SettingsRepository {
 
   Future<void> updateRegionalPrefs(RegionalPrefs Function(RegionalPrefs) change) async =>
       saveRegionalPrefs(change(await regionalPrefs()));
+
+  Stream<ThemeLibrary> watchThemes() => _watch(_themesKey).map((value) => ThemeLibrary.fromJson(value ?? const {}));
+
+  Future<ThemeLibrary> themes() async => ThemeLibrary.fromJson(await _read(_themesKey) ?? const {});
+
+  Future<void> updateThemes(ThemeLibrary Function(ThemeLibrary) change) => _db.transaction(() async {
+    await _write(_themesKey, change(await themes()).toJson());
+  });
 
   Future<Map<String, Object?>?> _read(String key) async {
     final row = await (_db.select(_db.keyValues)..where((t) => t.key.equals(key))).getSingleOrNull();

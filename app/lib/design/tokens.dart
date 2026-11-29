@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:wyrd_engine/wyrd_engine.dart';
 
+import 'theme_style.dart';
+
 /// Brand colours shared by both themes (docs/design/design-system.md §2).
 /// Everything that changes between light and dark lives in [Palette].
 abstract final class AppColors {
@@ -51,6 +53,9 @@ class Palette extends ThemeExtension<Palette> {
     required this.vitality,
     required this.social,
     required this.cardShadow,
+    this.action = AppColors.crimson,
+    this.actionEnd = AppColors.emberGlow,
+    this.onAction = AppColors.onAccent,
   });
 
   static const dark = Palette._(
@@ -147,6 +152,9 @@ class Palette extends ThemeExtension<Palette> {
   final Color gold;
   final Color success;
   final Color warning;
+  final Color action;
+  final Color actionEnd;
+  final Color onAction;
 
   // Backdrop.
   final Color glow;
@@ -165,6 +173,81 @@ class Palette extends ThemeExtension<Palette> {
   final List<BoxShadow> cardShadow;
 
   bool get isDark => brightness == Brightness.dark;
+
+  LinearGradient get actionGradient => LinearGradient(
+    begin: AlignmentDirectional.centerStart,
+    end: AlignmentDirectional.centerEnd,
+    colors: [action, actionEnd],
+  );
+
+  LinearGradient get actionDiagonal => action == AppColors.crimson && actionEnd == AppColors.emberGlow
+      ? AppGradients.emberDiagonal
+      : LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [action, actionEnd],
+        );
+
+  Palette styled(ThemeStyle? style) {
+    if (style == null) return this;
+    final target = isDark ? Colors.white : Colors.black;
+    Color tintSurface(Color color, double amount) => Color.lerp(color, style.tint, amount)!;
+    final tintedSurface = tintSurface(surface, isDark ? 0.22 : 0.08);
+    final tintedHigh = tintSurface(surfaceHigh, isDark ? 0.24 : 0.1);
+    final foreground = _ensureContrast(style.accent, tintedHigh, target);
+    final filled = _ensureContrast(style.accent, Colors.white, Colors.black);
+    // Keep button text readable across the full gradient, even when a user
+    // chooses a near-white or near-black highlight.
+    final filledEnd = _ensureContrast(Color.lerp(style.accent, style.highlight, 0.55)!, Colors.white, Colors.black);
+    return Palette._(
+      brightness: brightness,
+      canvas: tintSurface(canvas, isDark ? 0.15 : 0.11),
+      sunken: tintSurface(sunken, isDark ? 0.20 : 0.1),
+      surface: tintedSurface,
+      surfaceHigh: tintedHigh,
+      surfaceTop: tintSurface(surfaceTop, isDark ? 0.23 : 0.08),
+      surfaceBottom: tintSurface(surfaceBottom, isDark ? 0.18 : 0.08),
+      hairline: tintSurface(hairline, isDark ? 0.22 : 0.12),
+      accentContainer: Color.lerp(tintedSurface, foreground, 0.17)!,
+      selection: foreground.withValues(alpha: 0.20),
+      ink: ink,
+      inkSoft: _ensureContrast(inkSoft, tintedHigh, target),
+      inkMuted: _ensureContrast(inkMuted, tintedHigh, target),
+      inkFaint: inkFaint,
+      accent: foreground,
+      flame: _ensureContrast(style.highlight, tintedHigh, target),
+      arcane: _ensureContrast(style.tint, tintedHigh, target),
+      gold: gold,
+      success: success,
+      warning: warning,
+      glow: Color.lerp(tintedSurface, style.accent, isDark ? 0.27 : 0.16)!,
+      glowSecondary: Color.lerp(tintedSurface, style.highlight, isDark ? 0.15 : 0.10)!,
+      mote: _ensureContrast(style.highlight, tintedHigh, target),
+      strength: strength,
+      intelligence: intelligence,
+      discipline: discipline,
+      creativity: creativity,
+      vitality: vitality,
+      social: social,
+      cardShadow: cardShadow,
+      action: filled,
+      actionEnd: filledEnd,
+      onAction: Colors.white,
+    );
+  }
+
+  static Color _ensureContrast(Color color, Color background, Color target) {
+    final against = background.computeLuminance();
+    for (var step = 0; step < 20; step++) {
+      final candidate = Color.lerp(color, target, step / 20)!;
+      final luminance = candidate.computeLuminance();
+      final contrast = luminance > against
+          ? (luminance + 0.05) / (against + 0.05)
+          : (against + 0.05) / (luminance + 0.05);
+      if (contrast >= 4.5) return candidate;
+    }
+    return target;
+  }
 
   Color attribute(Attribute a) => switch (a) {
     Attribute.strength => strength,
@@ -243,6 +326,9 @@ class Palette extends ThemeExtension<Palette> {
       vitality: c(vitality, other.vitality),
       social: c(social, other.social),
       cardShadow: t < 0.5 ? cardShadow : other.cardShadow,
+      action: c(action, other.action),
+      actionEnd: c(actionEnd, other.actionEnd),
+      onAction: c(onAction, other.onAction),
     );
   }
 }

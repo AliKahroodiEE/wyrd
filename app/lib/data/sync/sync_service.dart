@@ -13,11 +13,19 @@ import '../repositories/data_repository.dart';
 import '../repositories/progression_repository.dart';
 
 class SyncReport {
-  const SyncReport({this.pushed = 0, this.rejected = 0, this.evaluated = 0, this.pulled = 0, this.settingsFailed = 0});
+  const SyncReport({
+    this.pushed = 0,
+    this.rejected = 0,
+    this.evaluated = 0,
+    this.pulled = 0,
+    this.settingsFailed = 0,
+    this.pullComplete = false,
+  });
   final int pushed;
   final int rejected;
   final int evaluated;
   final int pulled;
+  final bool pullComplete;
 
   /// Settings groups that could not be sent this cycle (retried next time).
   final int settingsFailed;
@@ -144,7 +152,10 @@ class SyncService {
   /// so the groups taken over from the server wait for a complete one; and
   /// evaluations wait until those groups, the AI opt-in among them, are on
   /// the server.
-  Future<SyncReport> syncOnce({List<SyncedSettings> settings = const []}) async {
+  Future<SyncReport> syncOnce({
+    List<SyncedSettings> settings = const [],
+    Future<void> Function()? onPullComplete,
+  }) async {
     var settingsFailed = 0;
     for (final s in settings.where((s) => s.table == null)) {
       if (!await _pushSettings(s)) settingsFailed++;
@@ -153,6 +164,7 @@ class SyncService {
     final (pulled, complete) = await _pull(settings);
     var settled = complete;
     if (complete) {
+      if (onPullComplete != null) await _guarded(onPullComplete);
       for (final s in settings.where((s) => s.table != null)) {
         if (!await _pushSettings(s)) {
           settingsFailed++;
@@ -166,6 +178,7 @@ class SyncService {
       rejected: push.$2,
       evaluated: evaluated,
       pulled: pulled,
+      pullComplete: complete,
       settingsFailed: settingsFailed,
     );
   }

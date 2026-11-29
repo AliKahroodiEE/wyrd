@@ -1,0 +1,89 @@
+import 'package:flutter/material.dart';
+
+/// A named palette's three input colors. Surface and text shades are derived
+/// for light and dark mode from the same colors.
+@immutable
+class ThemeStyle {
+  const ThemeStyle({required this.accent, required this.highlight, required this.tint});
+
+  final Color accent;
+  final Color highlight;
+  final Color tint;
+
+  Map<String, Object> toJson() => {
+    'accent': accent.toARGB32(),
+    'highlight': highlight.toARGB32(),
+    'tint': tint.toARGB32(),
+  };
+
+  static ThemeStyle? fromJson(Object? json) {
+    if (json case {'accent': final int a, 'highlight': final int h, 'tint': final int t}) {
+      if ([a, h, t].every((color) => color >= 0xFF000000 && color <= 0xFFFFFFFF)) {
+        return ThemeStyle(accent: Color(a), highlight: Color(h), tint: Color(t));
+      }
+    }
+    return null;
+  }
+}
+
+enum HouseTheme {
+  gryffindor(ThemeStyle(accent: Color(0xFF9C2738), highlight: Color(0xFFF4C65D), tint: Color(0xFF6A2937))),
+  slytherin(ThemeStyle(accent: Color(0xFF247357), highlight: Color(0xFFC2CED1), tint: Color(0xFF173E35))),
+  ravenclaw(ThemeStyle(accent: Color(0xFF254F97), highlight: Color(0xFFC1CDE2), tint: Color(0xFF252F61))),
+  hufflepuff(ThemeStyle(accent: Color(0xFFE3AE26), highlight: Color(0xFF242128), tint: Color(0xFF6B542A)));
+
+  const HouseTheme(this.style);
+  final ThemeStyle style;
+}
+
+@immutable
+class CustomTheme {
+  const CustomTheme({required this.id, required this.name, required this.style});
+
+  final String id;
+  final String name;
+  final ThemeStyle style;
+
+  Map<String, Object> toJson() => {'id': id, 'name': name, 'style': style.toJson()};
+
+  static CustomTheme? fromJson(Object? json) {
+    if (json case {'id': final String id, 'name': final String name, 'style': final Object colors}) {
+      final style = ThemeStyle.fromJson(colors);
+      if (id.startsWith('custom:') && name.trim().isNotEmpty && style != null) {
+        return CustomTheme(id: id, name: name, style: style);
+      }
+    }
+    return null;
+  }
+}
+
+@immutable
+class ThemeLibrary {
+  const ThemeLibrary({this.selected, this.custom = const []});
+
+  final String? selected;
+  final List<CustomTheme> custom;
+
+  ThemeStyle? get active {
+    for (final house in HouseTheme.values) {
+      if (house.name == selected) return house.style;
+    }
+    for (final theme in custom) {
+      if (theme.id == selected) return theme.style;
+    }
+    return null;
+  }
+
+  Map<String, Object?> toJson() => {
+    'selected': selected,
+    'custom': [for (final theme in custom) theme.toJson()],
+  };
+
+  static ThemeLibrary fromJson(Map<String, Object?> json) => ThemeLibrary(
+    selected: json['selected'] is String ? json['selected'] as String : null,
+    custom: [
+      if (json['custom'] case final List<Object?> entries)
+        for (final entry in entries) ?CustomTheme.fromJson(entry),
+    ],
+  );
+}

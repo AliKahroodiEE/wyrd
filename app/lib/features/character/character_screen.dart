@@ -303,7 +303,7 @@ class _Hero extends ConsumerWidget {
                     height: 14,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: i < w.activeDaysThisWeek ? AppGradients.emberDiagonal : null,
+                      gradient: i < w.activeDaysThisWeek ? context.palette.actionDiagonal : null,
                       border: i < w.activeDaysThisWeek ? null : Border.all(color: context.palette.hairline, width: 2),
                     ),
                   ),
@@ -591,7 +591,7 @@ class _AchievementsPanel extends ConsumerWidget {
                             height: 24,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: LinearGradient(colors: [context.palette.gold, AppColors.emberGlow]),
+                              gradient: LinearGradient(colors: [context.palette.gold, context.palette.flame]),
                             ),
                             child: Icon(Icons.star_rounded, size: 15, color: context.palette.canvas),
                           ),

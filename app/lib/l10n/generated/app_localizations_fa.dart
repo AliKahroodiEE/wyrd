@@ -1518,6 +1518,138 @@ class AppLocalizationsFa extends AppLocalizations {
   String get reducedEffects => 'کاهش جلوه‌های دیداری';
 
   @override
+  String get welcomeChoiceBody => 'برای بازیابی شخصیتت وارد شو یا ماجراجویی تازه‌ای را به‌عنوان مهمان آغاز کن.';
+
+  @override
+  String get welcomeSignIn => 'ورود';
+
+  @override
+  String get welcomeGuest => 'ادامه به‌عنوان مهمان';
+
+  @override
+  String get restoreAccountTitle => 'در حال بازیابی حساب';
+
+  @override
+  String get restoreAccountBody => 'ویرد پیش از راه‌اندازی، شخصیت و مأموریت‌هایت را بررسی می‌کند.';
+
+  @override
+  String get restoreAccountFailed => 'ویرد نتوانست به حسابت دسترسی پیدا کند. برای بازیابی پیشرفتت دوباره تلاش کن.';
+
+  @override
+  String get themePresets => 'پالت‌های رنگی';
+
+  @override
+  String get themeOriginal => 'طرح اصلی ویرد';
+
+  @override
+  String get themeGryffindor => 'گریفیندور';
+
+  @override
+  String get themeSlytherin => 'اسلیترین';
+
+  @override
+  String get themeRavenclaw => 'ریونکلا';
+
+  @override
+  String get themeHufflepuff => 'هافلپاف';
+
+  @override
+  String get themeCustomHeading => 'پوسته‌های سفارشی';
+
+  @override
+  String get themeCreate => 'ساخت پوسته';
+
+  @override
+  String get themeEdit => 'ویرایش پوسته';
+
+  @override
+  String get themeDeleteTitle => 'این پوسته حذف شود؟';
+
+  @override
+  String get themeName => 'نام پوسته';
+
+  @override
+  String get themeAccent => 'رنگ اصلی';
+
+  @override
+  String get themeHighlight => 'رنگ برجسته';
+
+  @override
+  String get themeTint => 'ته‌رنگ پس‌زمینه';
+
+  @override
+  String get themePreview => 'پیش‌نمایش';
+
+  @override
+  String get themeSampleAction => 'آغاز مأموریت';
+
+  @override
+  String get themeHexError => 'شش رقم هگز وارد کن؛ برای نمونه ‎#9C2738‎.';
+
+  @override
+  String get themeHue => 'فام';
+
+  @override
+  String get themeSaturation => 'اشباع';
+
+  @override
+  String get themeLightness => 'روشنی';
+
+  @override
+  String get sigilFlame => 'شعله';
+
+  @override
+  String get sigilTower => 'برج';
+
+  @override
+  String get sigilMoon => 'ماه';
+
+  @override
+  String get sigilBlade => 'تیغه';
+
+  @override
+  String get sigilEye => 'چشم';
+
+  @override
+  String get sigilStar => 'ستاره';
+
+  @override
+  String get sigilWolf => 'پنجه';
+
+  @override
+  String get sigilSun => 'خورشید';
+
+  @override
+  String get sigilShield => 'سپر';
+
+  @override
+  String get sigilMountain => 'کوه';
+
+  @override
+  String get sigilLeaf => 'برگ';
+
+  @override
+  String get sigilFeather => 'قلم پر';
+
+  @override
+  String get sigilHourglass => 'ساعت شنی';
+
+  @override
+  String get sigilBolt => 'آذرخش';
+
+  @override
+  String get sigilCompass => 'قطب‌نما';
+
+  @override
+  String get sigilBook => 'کتاب';
+
+  @override
+  String get sigilKey => 'کلید';
+
+  @override
+  String get sigilGem => 'گوهر';
+
+  @override
   String get themeLabel => 'پوسته';
 
   @override

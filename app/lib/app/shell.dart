@@ -261,7 +261,7 @@ class _SidebarItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.md, vertical: 2),
       child: Material(
-        color: selected ? AppColors.crimson.withValues(alpha: 0.18) : Colors.transparent,
+        color: selected ? context.palette.selection : Colors.transparent,
         borderRadius: AppRadius.softAll,
         child: InkWell(
           borderRadius: AppRadius.softAll,

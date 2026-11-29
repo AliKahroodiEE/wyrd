@@ -41,7 +41,7 @@ class XpBar extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: AppRadius.pillAll,
-                      gradient: c == null ? AppGradients.ember : context.palette.tint(c),
+                      gradient: c == null ? context.palette.actionGradient : context.palette.tint(c),
                     ),
                   ),
                 ),
@@ -265,13 +265,13 @@ class LevelSeal extends StatelessWidget {
       child: Container(
         padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs + 2),
         decoration: BoxDecoration(
-          gradient: AppGradients.emberDiagonal,
+          gradient: context.palette.actionDiagonal,
           borderRadius: AppRadius.pillAll,
-          boxShadow: AppShadows.glow(AppColors.ember, strength: 0.4, blur: 14),
+          boxShadow: AppShadows.glow(context.palette.accent, strength: 0.4, blur: 14),
         ),
         child: Text(
           '$caption $level',
-          style: text.labelLarge?.copyWith(color: AppColors.onAccent, fontWeight: FontWeight.w800),
+          style: text.labelLarge?.copyWith(color: context.palette.onAction, fontWeight: FontWeight.w800),
         ),
       ),
     );

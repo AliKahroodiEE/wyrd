@@ -32,6 +32,7 @@ Future<void> main() async {
   final settings = SettingsRepository(db);
   final profile = await settings.profile();
   final regionalPrefs = await settings.regionalPrefs();
+  final themes = await settings.themes();
   runApp(
     ProviderScope(
       overrides: [
@@ -39,6 +40,7 @@ Future<void> main() async {
         backendReadyProvider.overrideWithValue(backendReady),
         initialOnboardedProvider.overrideWithValue(profile.onboardingComplete),
         initialThemeProvider.overrideWithValue(profile.theme),
+        initialThemeLibraryProvider.overrideWithValue(themes),
         initialRegionalPrefsProvider.overrideWithValue(regionalPrefs),
       ],
       // Push, when configured (never delays the first frame), and the question

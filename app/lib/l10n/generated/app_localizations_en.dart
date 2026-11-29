@@ -1531,6 +1531,138 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reducedEffects => 'Reduce visual effects';
 
   @override
+  String get welcomeChoiceBody => 'Sign in to restore your character, or start a new adventure as a guest.';
+
+  @override
+  String get welcomeSignIn => 'Sign in';
+
+  @override
+  String get welcomeGuest => 'Continue as guest';
+
+  @override
+  String get restoreAccountTitle => 'Restoring your account';
+
+  @override
+  String get restoreAccountBody => 'Wyrd is checking for your character and quests before setup.';
+
+  @override
+  String get restoreAccountFailed => 'Wyrd couldn’t reach your account. Try again to restore your progress.';
+
+  @override
+  String get themePresets => 'Color palettes';
+
+  @override
+  String get themeOriginal => 'Wyrd original';
+
+  @override
+  String get themeGryffindor => 'Gryffindor';
+
+  @override
+  String get themeSlytherin => 'Slytherin';
+
+  @override
+  String get themeRavenclaw => 'Ravenclaw';
+
+  @override
+  String get themeHufflepuff => 'Hufflepuff';
+
+  @override
+  String get themeCustomHeading => 'Custom themes';
+
+  @override
+  String get themeCreate => 'Create a theme';
+
+  @override
+  String get themeEdit => 'Edit theme';
+
+  @override
+  String get themeDeleteTitle => 'Delete this theme?';
+
+  @override
+  String get themeName => 'Theme name';
+
+  @override
+  String get themeAccent => 'Accent color';
+
+  @override
+  String get themeHighlight => 'Highlight color';
+
+  @override
+  String get themeTint => 'Background tint';
+
+  @override
+  String get themePreview => 'Preview';
+
+  @override
+  String get themeSampleAction => 'Begin quest';
+
+  @override
+  String get themeHexError => 'Enter six hex digits, for example #9C2738.';
+
+  @override
+  String get themeHue => 'Hue';
+
+  @override
+  String get themeSaturation => 'Saturation';
+
+  @override
+  String get themeLightness => 'Lightness';
+
+  @override
+  String get sigilFlame => 'Flame';
+
+  @override
+  String get sigilTower => 'Tower';
+
+  @override
+  String get sigilMoon => 'Moon';
+
+  @override
+  String get sigilBlade => 'Blade';
+
+  @override
+  String get sigilEye => 'Eye';
+
+  @override
+  String get sigilStar => 'Star';
+
+  @override
+  String get sigilWolf => 'Paw';
+
+  @override
+  String get sigilSun => 'Sun';
+
+  @override
+  String get sigilShield => 'Shield';
+
+  @override
+  String get sigilMountain => 'Mountain';
+
+  @override
+  String get sigilLeaf => 'Leaf';
+
+  @override
+  String get sigilFeather => 'Quill';
+
+  @override
+  String get sigilHourglass => 'Hourglass';
+
+  @override
+  String get sigilBolt => 'Lightning';
+
+  @override
+  String get sigilCompass => 'Compass';
+
+  @override
+  String get sigilBook => 'Book';
+
+  @override
+  String get sigilKey => 'Key';
+
+  @override
+  String get sigilGem => 'Gem';
+
+  @override
   String get themeLabel => 'Theme';
 
   @override

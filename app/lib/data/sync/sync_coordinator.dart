@@ -113,6 +113,21 @@ final syncApiProvider = Provider<RemoteApi?>((ref) {
   return client == null ? null : SupabaseRemoteApi(client);
 });
 
+enum AccountRestore { waiting, ready, failed }
+
+/// The first complete pull for the current account gates first-run setup.
+final accountRestoreProvider = NotifierProvider<AccountRestoreNotifier, AccountRestore>(AccountRestoreNotifier.new);
+
+class AccountRestoreNotifier extends Notifier<AccountRestore> {
+  @override
+  AccountRestore build() {
+    ref.watch(currentUserProvider.select((user) => user.value?.id));
+    return AccountRestore.waiting;
+  }
+
+  void set(AccountRestore status) => state = status;
+}
+
 /// Runs sync while a user is signed in: at sign-in, shortly after every
 /// local change, and every two minutes (ADR-003). Network failures are
 /// silent and retried; the app keeps working locally.
@@ -132,13 +147,12 @@ final syncCoordinatorProvider = Provider<void>((ref) {
   final control = ref.read(syncControlProvider);
   final handover = ref.read(handoverProvider.notifier);
   final previous = control._attach(service);
-  final settings = syncedSettings(
-    settings: ref.read(settingsRepositoryProvider),
-    api: api,
-    regional: () => ref.read(regionalProvider),
-  );
+  final repository = ref.read(settingsRepositoryProvider);
+  final restore = ref.read(accountRestoreProvider.notifier);
+  final settings = syncedSettings(settings: repository, api: api, regional: () => ref.read(regionalProvider));
   Handover? question;
   var claimed = false;
+  var restored = false;
   var running = false;
   var again = false;
   Timer? debounce;
@@ -198,7 +212,10 @@ final syncCoordinatorProvider = Provider<void>((ref) {
       await service.claimFor(user.id, email: user.email);
       claimed = true;
     }
-    return service.syncOnce(settings: settings);
+    return service.syncOnce(
+      settings: settings,
+      onPullComplete: restored ? null : repository.finishOnboardingIfQuestsExist,
+    );
   }
 
   Future<void> run() async {
@@ -211,10 +228,15 @@ final syncCoordinatorProvider = Provider<void>((ref) {
     control.track(current);
     try {
       final report = await current;
+      if (!restored && !service.isStopped && report.pullComplete) {
+        restored = true;
+        restore.set(AccountRestore.ready);
+      }
       if (kDebugMode) debugPrint('sync: $report');
     } on SyncStopped {
       // Signed out, or the device is being cleared.
     } on Object catch (e) {
+      if (!restored && !service.isStopped) restore.set(AccountRestore.failed);
       if (kDebugMode) debugPrint('sync failed, will retry: $e');
     } finally {
       running = false;
