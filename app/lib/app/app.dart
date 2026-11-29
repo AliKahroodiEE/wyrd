@@ -67,8 +67,7 @@ class _WyrdAppState extends ConsumerState<WyrdApp> {
     final reducedMotion = ref.watch(profileProvider.select((p) => p.value?.reducedMotion ?? false));
     final theme =
         ref.watch(profileProvider.select((p) => p.value?.theme)) ?? ref.watch<ThemePreference>(initialThemeProvider);
-    final style =
-        (ref.watch(themeLibraryProvider).value ?? ref.watch<ThemeLibrary>(initialThemeLibraryProvider)).active;
+    final library = ref.watch(themeLibraryProvider).value ?? ref.watch<ThemeLibrary>(initialThemeLibraryProvider);
     return MaterialApp.router(
       scaffoldMessengerKey: _messenger,
       debugShowCheckedModeBanner: false,
@@ -77,8 +76,8 @@ class _WyrdAppState extends ConsumerState<WyrdApp> {
       locale: regional.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: buildAppTheme(regional.locale, Palette.light.styled(style)),
-      darkTheme: buildAppTheme(regional.locale, Palette.dark.styled(style)),
+      theme: buildAppTheme(regional.locale, Palette.light.styled(library.active, preset: library.preset)),
+      darkTheme: buildAppTheme(regional.locale, Palette.dark.styled(library.active, preset: library.preset)),
       themeMode: switch (theme) {
         ThemePreference.system => ThemeMode.system,
         ThemePreference.light => ThemeMode.light,

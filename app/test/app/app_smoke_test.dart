@@ -12,6 +12,8 @@ import 'package:wyrd/data/db/database.dart';
 import 'package:wyrd/data/models.dart';
 import 'package:wyrd/data/repositories/quest_repository.dart';
 import 'package:wyrd/data/repositories/settings_repository.dart';
+import 'package:wyrd/design/components/theme_artwork.dart';
+import 'package:wyrd/design/theme_style.dart';
 
 /// [locale] pins the app language; null follows the (test) device.
 Future<AppDatabase> _seeded(Locale? locale, {ThemePreference theme = ThemePreference.system}) async {
@@ -110,6 +112,35 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(brightness(), Brightness.light);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('preset artwork follows the selected theme on the character sheet', (tester) async {
+    final db = (await tester.runAsync(() => _seeded(const Locale('en'))))!;
+    final settings = SettingsRepository(db);
+    await tester.runAsync(() => settings.updateThemes((_) => ThemeLibrary(selected: ThemePreset.rivendell.name)));
+    await _pump(tester, db);
+
+    ThemePreset banner() => tester.widget<ThemeBanner>(find.byType(ThemeBanner)).preset;
+    expect(banner(), ThemePreset.rivendell);
+    expect(find.text('Arin'), findsOneWidget);
+
+    Future<void> change(ThemePreset? preset) async {
+      await tester.runAsync(() => settings.updateThemes((_) => ThemeLibrary(selected: preset?.name)));
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await change(ThemePreset.waterTribe);
+    expect(banner(), ThemePreset.waterTribe);
+    expect(find.text('Arin'), findsOneWidget);
+    expect(find.byIcon(Icons.castle_outlined), findsOneWidget);
+    await change(null);
+    expect(find.byType(ThemeBanner), findsNothing);
+
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
   });
