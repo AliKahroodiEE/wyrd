@@ -119,27 +119,252 @@ class _SigilPainter extends CustomPainter {
   bool shouldRepaint(_SigilPainter old) => old.attribute != attribute || old.color != color;
 }
 
-/// Character portrait sigils chosen during onboarding.
-const portraitGlyphs = <String, IconData>{
-  'crown': Icons.local_fire_department_outlined,
-  'tower': Icons.castle_outlined,
-  'moon': Icons.dark_mode_outlined,
-  'blade': Icons.hardware_outlined,
-  'eye': Icons.visibility_outlined,
-  'star': Icons.auto_awesome_outlined,
-  'wolf': Icons.pets_outlined,
-  'sun': Icons.wb_sunny_outlined,
-  'shield': Icons.shield_outlined,
-  'mountain': Icons.terrain_outlined,
-  'leaf': Icons.eco_outlined,
-  'feather': Icons.history_edu_outlined,
-  'hourglass': Icons.hourglass_bottom_rounded,
-  'bolt': Icons.bolt_outlined,
-  'compass': Icons.explore_outlined,
-  'book': Icons.auto_stories_outlined,
-  'key': Icons.key_outlined,
-  'gem': Icons.diamond_outlined,
-};
+/// IDs are persisted in profiles. Keep them stable when artwork changes.
+const portraitIds = [
+  'crown',
+  'tower',
+  'moon',
+  'blade',
+  'eye',
+  'star',
+  'wolf',
+  'sun',
+  'shield',
+  'mountain',
+  'leaf',
+  'feather',
+  'hourglass',
+  'bolt',
+  'compass',
+  'book',
+  'key',
+  'gem',
+];
+
+/// Draws the chosen sigil directly, independent of the platform's icon fonts.
+class PortraitSigil extends StatelessWidget {
+  const PortraitSigil(this.id, {super.key, this.size = 24, this.color});
+
+  final String id;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(size: Size.square(size), painter: _PortraitPainter(id, color ?? context.palette.ink)),
+  );
+}
+
+class _PortraitPainter extends CustomPainter {
+  const _PortraitPainter(this.id, this.color);
+
+  final String id;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 24, size.height / 24);
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.65
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    void draw(Path shape) => canvas.drawPath(shape, stroke);
+    void line(double x1, double y1, double x2, double y2) => canvas.drawLine(Offset(x1, y1), Offset(x2, y2), stroke);
+    void circle(double x, double y, double r) => canvas.drawCircle(Offset(x, y), r, stroke);
+    void polygon(List<Offset> points, {bool closed = true}) => draw(Path()..addPolygon(points, closed));
+
+    switch (id) {
+      case 'crown':
+        draw(
+          Path()
+            ..moveTo(12, 21)
+            ..cubicTo(5, 21, 4, 15, 8, 11)
+            ..quadraticBezierTo(8, 15, 11, 13)
+            ..quadraticBezierTo(13, 10, 12, 3)
+            ..cubicTo(19, 8, 22, 19, 15, 20)
+            ..close(),
+        );
+        draw(
+          Path()
+            ..moveTo(10, 20)
+            ..quadraticBezierTo(9, 17, 14, 14)
+            ..quadraticBezierTo(17, 19, 14, 21),
+        );
+      case 'moon':
+        draw(
+          Path()
+            ..moveTo(12, 3)
+            ..cubicTo(4, 3, 1, 13, 7, 18)
+            ..quadraticBezierTo(14, 24, 21, 16)
+            ..cubicTo(13, 18, 7, 11, 12, 3)
+            ..close(),
+        );
+        line(17, 5, 17, 10);
+        line(14.5, 7.5, 19.5, 7.5);
+      case 'blade':
+        polygon(const [Offset(8, 14), Offset(15, 5), Offset(21, 3), Offset(19, 9), Offset(10, 16)]);
+        line(6, 12, 12, 18);
+        line(9, 15, 4, 20);
+        line(3, 19, 5, 21);
+      case 'eye':
+        draw(
+          Path()
+            ..moveTo(2.5, 12)
+            ..quadraticBezierTo(12, 1, 21.5, 12)
+            ..quadraticBezierTo(12, 23, 2.5, 12),
+        );
+        circle(12, 12, 3);
+      case 'star':
+        polygon(const [
+          Offset(12, 2.5),
+          Offset(14.6, 9.4),
+          Offset(21.5, 12),
+          Offset(14.6, 14.6),
+          Offset(12, 21.5),
+          Offset(9.4, 14.6),
+          Offset(2.5, 12),
+          Offset(9.4, 9.4),
+        ]);
+      case 'wolf':
+        for (final point in const [Offset(5, 9.5), Offset(9.5, 5.5), Offset(14.5, 5.5), Offset(19, 9.5)]) {
+          circle(point.dx, point.dy, 1.7);
+        }
+        draw(
+          Path()
+            ..moveTo(7, 17)
+            ..quadraticBezierTo(8, 12, 12, 12)
+            ..quadraticBezierTo(16, 12, 17, 17)
+            ..quadraticBezierTo(18, 22, 12, 19)
+            ..quadraticBezierTo(6, 22, 7, 17)
+            ..close(),
+        );
+      case 'sun':
+        circle(12, 12, 5);
+        for (var i = 0; i < 8; i++) {
+          final angle = i * math.pi / 4;
+          line(
+            12 + 8 * math.cos(angle),
+            12 + 8 * math.sin(angle),
+            12 + 10 * math.cos(angle),
+            12 + 10 * math.sin(angle),
+          );
+        }
+      case 'shield':
+        draw(
+          Path()
+            ..moveTo(4.5, 6)
+            ..lineTo(12, 3)
+            ..lineTo(19.5, 6)
+            ..lineTo(19.5, 12)
+            ..quadraticBezierTo(19, 17.5, 12, 21)
+            ..quadraticBezierTo(5, 17.5, 4.5, 12)
+            ..close(),
+        );
+        line(12, 6, 12, 17);
+      case 'mountain':
+        polygon(const [Offset(2.5, 19.5), Offset(10, 5), Offset(15, 13), Offset(17, 9), Offset(22, 19.5)]);
+        polygon(const [Offset(7.5, 10), Offset(10, 12), Offset(12.5, 10)], closed: false);
+      case 'leaf':
+        draw(
+          Path()
+            ..moveTo(5, 19)
+            ..quadraticBezierTo(0, 5, 20, 4)
+            ..quadraticBezierTo(20, 21, 5, 19)
+            ..close(),
+        );
+        line(3, 21, 16, 8);
+      case 'feather':
+        draw(
+          Path()
+            ..moveTo(5, 18)
+            ..cubicTo(4, 9, 12, 3, 21, 3)
+            ..quadraticBezierTo(19, 16, 5, 18),
+        );
+        line(3, 21, 17, 7);
+        line(10, 14, 10, 9);
+        line(13, 11, 17, 12);
+      case 'hourglass':
+        draw(
+          Path()
+            ..moveTo(6, 3.5)
+            ..lineTo(18, 3.5)
+            ..quadraticBezierTo(18, 9, 13, 12)
+            ..quadraticBezierTo(18, 15, 18, 20.5)
+            ..lineTo(6, 20.5)
+            ..quadraticBezierTo(6, 15, 11, 12)
+            ..quadraticBezierTo(6, 9, 6, 3.5)
+            ..close(),
+        );
+        line(8, 17, 16, 17);
+      case 'bolt':
+        polygon(const [
+          Offset(13.5, 2.5),
+          Offset(5, 13.5),
+          Offset(11, 13.5),
+          Offset(10.5, 21.5),
+          Offset(19, 10.5),
+          Offset(13, 10.5),
+        ]);
+      case 'compass':
+        circle(12, 12, 9);
+        polygon(const [Offset(16.5, 7.5), Offset(13.5, 13.5), Offset(7.5, 16.5), Offset(10.5, 10.5)]);
+      case 'book':
+        draw(
+          Path()
+            ..moveTo(12, 6)
+            ..quadraticBezierTo(7, 3, 3, 5)
+            ..lineTo(3, 18)
+            ..quadraticBezierTo(8, 16, 12, 20)
+            ..quadraticBezierTo(16, 16, 21, 18)
+            ..lineTo(21, 5)
+            ..quadraticBezierTo(17, 3, 12, 6)
+            ..lineTo(12, 20),
+        );
+        line(6, 9, 9, 9.5);
+        line(15, 9.5, 18, 9);
+      case 'key':
+        circle(8, 8, 4.5);
+        line(11, 11, 20, 20);
+        line(15, 15, 17.5, 12.5);
+        line(17.5, 17.5, 20, 15);
+      case 'gem':
+        polygon(const [Offset(3, 9), Offset(7, 4.5), Offset(17, 4.5), Offset(21, 9), Offset(12, 20.5)]);
+        line(3, 9, 21, 9);
+        polygon(const [Offset(9, 4.5), Offset(8, 9), Offset(12, 20.5), Offset(16, 9), Offset(15, 4.5)], closed: false);
+      case 'tower':
+      default:
+        polygon(const [
+          Offset(4, 20),
+          Offset(4, 7),
+          Offset(7, 7),
+          Offset(7, 10),
+          Offset(10.5, 10),
+          Offset(10.5, 7),
+          Offset(13.5, 7),
+          Offset(13.5, 10),
+          Offset(17, 10),
+          Offset(17, 7),
+          Offset(20, 7),
+          Offset(20, 20),
+        ]);
+        draw(
+          Path()
+            ..moveTo(9, 20)
+            ..lineTo(9, 16)
+            ..quadraticBezierTo(12, 12, 15, 16)
+            ..lineTo(15, 20),
+        );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PortraitPainter old) => old.id != id || old.color != color;
+}
 
 String portraitLabel(AppLocalizations l10n, String id) => switch (id) {
   'crown' => l10n.sigilFlame,
@@ -176,7 +401,7 @@ class PortraitPicker extends StatelessWidget {
       spacing: AppSpace.sm,
       runSpacing: AppSpace.sm,
       children: [
-        for (final id in portraitGlyphs.keys)
+        for (final id in portraitIds)
           Semantics(
             selected: selected == id,
             child: IconButton(
@@ -189,7 +414,7 @@ class PortraitPicker extends StatelessWidget {
                 backgroundColor: selected == id ? palette.accentContainer : palette.sunken,
                 side: BorderSide(color: selected == id ? palette.accent : palette.hairline),
               ),
-              icon: Icon(portraitGlyphs[id]!),
+              icon: PortraitSigil(id),
             ),
           ),
       ],

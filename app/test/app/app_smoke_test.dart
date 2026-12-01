@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -12,8 +13,12 @@ import 'package:wyrd/data/db/database.dart';
 import 'package:wyrd/data/models.dart';
 import 'package:wyrd/data/repositories/quest_repository.dart';
 import 'package:wyrd/data/repositories/settings_repository.dart';
-import 'package:wyrd/design/components/theme_artwork.dart';
+import 'package:wyrd/design/components/hogwarts_artwork.dart';
+import 'package:wyrd/design/components/progress.dart';
 import 'package:wyrd/design/theme_style.dart';
+import 'package:wyrd/design/theme_design.dart';
+import 'package:wyrd/design/sigils.dart';
+import 'package:wyrd/features/character/profile_banner.dart';
 
 /// [locale] pins the app language; null follows the (test) device.
 Future<AppDatabase> _seeded(Locale? locale, {ThemePreference theme = ThemePreference.system}) async {
@@ -116,30 +121,17 @@ void main() {
     await tester.runAsync(db.close);
   });
 
-  testWidgets('preset artwork follows the selected theme on the character sheet', (tester) async {
+  testWidgets('an installed theme retired from the library falls back to the original artwork', (tester) async {
     final db = (await tester.runAsync(() => _seeded(const Locale('en'))))!;
     final settings = SettingsRepository(db);
-    await tester.runAsync(() => settings.updateThemes((_) => ThemeLibrary(selected: ThemePreset.rivendell.name)));
+    await tester.runAsync(() => settings.updateThemes((_) => const ThemeLibrary(selected: 'rivendell')));
     await _pump(tester, db);
 
-    ThemePreset banner() => tester.widget<ThemeBanner>(find.byType(ThemeBanner)).preset;
-    expect(banner(), ThemePreset.rivendell);
-    expect(find.text('Arin'), findsOneWidget);
-
-    Future<void> change(ThemePreset? preset) async {
-      await tester.runAsync(() => settings.updateThemes((_) => ThemeLibrary(selected: preset?.name)));
-      for (var i = 0; i < 8; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
-
-    await change(ThemePreset.waterTribe);
-    expect(banner(), ThemePreset.waterTribe);
-    expect(find.text('Arin'), findsOneWidget);
-    expect(find.byIcon(Icons.castle_outlined), findsOneWidget);
-    await change(null);
-    expect(find.byType(ThemeBanner), findsNothing);
+    expect(tester.widget<CharacterProfileBanner>(find.byType(CharacterProfileBanner)).house, isNull);
+    expect(find.byType(HogwartsCrest), findsNothing);
+    expect(tester.widget<PortraitSigil>(find.byType(PortraitSigil)).id, 'tower');
+    final ornaments = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((paint) => paint.painter);
+    expect(ornaments.whereType<ThemeEngraving>().any((painter) => painter.preset == null), isTrue);
 
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
@@ -151,6 +143,67 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.text('New quest'), findsWidgets);
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('all banners lead with their emblem and phone navigation stays inside its frame', (tester) async {
+    final db = (await tester.runAsync(() => _seeded(const Locale('fa'), theme: ThemePreference.dark)))!;
+    final settings = SettingsRepository(db);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.25;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester, db, size: const Size(320, 720));
+    final bannerOutlines = <String>{};
+    for (final preset in <ThemePreset?>[null, ...ThemePreset.values]) {
+      if (preset != null) {
+        await tester.runAsync(() => settings.updateThemes((_) => ThemeLibrary(selected: preset.name)));
+      }
+      for (var frame = 0; frame < 8; frame++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final house = HogwartsHouse.forPreset(preset);
+      final banner = find.byType(CharacterProfileBanner);
+      final symbol = house == null ? find.byType(PortraitSigil) : find.byType(HogwartsCrest);
+      expect(tester.widget<CharacterProfileBanner>(banner).house, house);
+      final name = tester.getRect(find.text('Arin'));
+      final meter = find.descendant(of: banner, matching: find.byType(XpBar));
+      final progress = tester.getRect(meter);
+      final plaque = tester.element(meter).findAncestorWidgetOfExactType<ClipPath>()!;
+      final outline = plaque.clipper!.getClip(const Size(280, 150));
+      bannerOutlines.add(
+        [
+          for (var y = 2.0; y < 150; y += 4)
+            for (var x = 2.0; x < 280; x += 4) outline.contains(Offset(x, y)) ? '1' : '0',
+        ].join(),
+      );
+      // Persian places the start edge on the right, and keeps the emblem in
+      // its own column both beside the name and beside the XP meter.
+      expect(tester.getRect(symbol).left, greaterThan(name.right));
+      expect(tester.getRect(symbol).left, greaterThan(progress.right));
+      expect(tester.widget<PortraitSigil>(find.byType(PortraitSigil)).id, 'tower');
+      expect(find.text('Study electronics 90m'), findsOneWidget);
+      if (house != null) {
+        expect(tester.widget<HogwartsCrest>(symbol).house, house);
+        expect(tester.widget<HogwartsRoom>(find.byType(HogwartsRoom)).house, house);
+        await tester.runAsync(() async {
+          for (final asset in [house.roomAsset, house.crestAsset]) {
+            expect((await rootBundle.load(asset)).lengthInBytes, greaterThan(1000));
+          }
+        });
+      }
+
+      final navigation = find.byType(NavigationBar);
+      final frame = tester.element(navigation).findAncestorWidgetOfExactType<ClipPath>()!;
+      final frameBounds = tester.getRect(find.byWidget(frame));
+      final contentBounds = tester.getRect(navigation);
+      expect(contentBounds.top - frameBounds.top, greaterThanOrEqualTo(14));
+      expect(frameBounds.bottom - contentBounds.bottom, greaterThanOrEqualTo(14));
+      expect(contentBounds.left - frameBounds.left, greaterThanOrEqualTo(16));
+      expect(frameBounds.right - contentBounds.right, greaterThanOrEqualTo(16));
+      expect(tester.takeException(), isNull);
+    }
+    expect(bannerOutlines, hasLength(ThemePreset.values.length + 1));
+    await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
   });
 }

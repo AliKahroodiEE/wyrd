@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme_design.dart';
 import '../theme_style.dart';
 import '../tokens.dart';
+import 'hogwarts_artwork.dart';
 
 /// Static illustrations shared by the theme picker and the character sheet.
 /// They use the same drawing coordinates at any display density.
@@ -16,45 +18,19 @@ class ThemeArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = palette ?? context.palette;
+    final house = HogwartsHouse.forPreset(preset)!;
     return ExcludeSemantics(
-      child: CustomPaint(
-        painter: ThemeArtworkPainter(preset: preset, ink: colors.accent, highlight: colors.flame),
-        child: const SizedBox.expand(),
-      ),
-    );
-  }
-}
-
-/// An illustrated plate at the top of the character sheet.
-class ThemeBanner extends StatelessWidget {
-  const ThemeBanner({super.key, required this.preset});
-
-  final ThemePreset preset;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.softAll,
-        border: Border.all(color: p.hairline),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.centerStart,
-          end: AlignmentDirectional.centerEnd,
-          colors: [p.sunken, p.accentContainer, p.sunken],
+      child: ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: ThemeDesign.of(preset).frame(BorderSide.none, scale: .45),
+          textDirection: Directionality.of(context),
         ),
-      ),
-      child: SizedBox(
-        height: 76,
-        child: Row(
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: Divider(color: p.accent.withValues(alpha: 0.28), indent: AppSpace.lg),
-            ),
-            SizedBox(width: 142, child: ThemeArtwork(preset: preset)),
-            Expanded(
-              child: Divider(color: p.accent.withValues(alpha: 0.28), endIndent: AppSpace.lg),
-            ),
+            HogwartsRoom(house: house),
+            ColoredBox(color: colors.canvas.withValues(alpha: colors.isDark ? .12 : .39)),
+            Center(child: HogwartsCrest(house: house, height: 54)),
           ],
         ),
       ),
@@ -210,157 +186,6 @@ class ThemeArtworkPainter extends CustomPainter {
             line(x + direction * (14 - i * 3), y, x + direction * (20 - i * 3), y - 9, accent);
           }
         }
-      case ThemePreset.waterTribe:
-        circle(89, 30, 13, accent);
-        for (var i = 0; i < 3; i++) {
-          final y = 51.0 + i * 10;
-          path(
-            Path()
-              ..moveTo(20, y)
-              ..cubicTo(40, y - 19, 52, y - 18, 69, y)
-              ..cubicTo(86, y + 15, 104, y + 13, 124, y - 4),
-            i == 0 ? stroke : accent,
-          );
-        }
-        star(45, 25, 6);
-      case ThemePreset.earthKingdom:
-        polygon(
-          const [Offset(20, 69), Offset(56, 24), Offset(69, 37), Offset(85, 17), Offset(123, 69)],
-          closed: true,
-          filled: true,
-        );
-        polygon(const [Offset(40, 69), Offset(50, 56), Offset(66, 56), Offset(74, 44), Offset(95, 44)], paint: accent);
-        polygon(const [Offset(63, 69), Offset(72, 59), Offset(89, 59), Offset(96, 51), Offset(109, 51)], paint: accent);
-        polygon(const [Offset(79, 26), Offset(85, 32), Offset(91, 26)]);
-      case ThemePreset.fireNation:
-        final fire = Path()
-          ..moveTo(72, 66)
-          ..cubicTo(48, 64, 51, 44, 59, 34)
-          ..cubicTo(60, 46, 69, 47, 68, 37)
-          ..cubicTo(63, 26, 78, 21, 80, 11)
-          ..cubicTo(99, 43, 97, 61, 72, 66)
-          ..close();
-        path(fire, wash);
-        path(fire);
-        path(
-          Path()
-            ..moveTo(69, 62)
-            ..quadraticBezierTo(63, 53, 78, 42)
-            ..quadraticBezierTo(87, 60, 69, 62),
-          accent,
-        );
-        polygon(const [Offset(49, 70), Offset(57, 77), Offset(87, 77), Offset(95, 70)], closed: true);
-        star(100, 29, 4);
-        star(47, 29, 3);
-      case ThemePreset.airNomads:
-        for (var i = 0; i < 3; i++) {
-          final y = 28.0 + i * 17;
-          final end = 101.0 - (i == 1 ? -14 : i * 4);
-          path(
-            Path()
-              ..moveTo(18.0 + i * 8, y + 9)
-              ..cubicTo(43, y - 18, 64, y + 18, end, y)
-              ..cubicTo(end + 13, y - 8, end + 9, y - 19, end - 2, y - 16),
-            i == 1 ? stroke : accent,
-          );
-        }
-      case ThemePreset.shire:
-        path(
-          Path()
-            ..moveTo(19, 65)
-            ..quadraticBezierTo(65, 8, 122, 65),
-        );
-        circle(72, 53, 20, wash);
-        circle(72, 53, 20);
-        circle(72, 53, 16);
-        line(72, 37, 72, 69, accent);
-        circle(77, 52, 1.5, accent);
-        path(
-          Path()
-            ..moveTo(18, 72)
-            ..quadraticBezierTo(43, 65, 58, 72)
-            ..quadraticBezierTo(85, 79, 120, 70),
-          accent,
-        );
-        circle(104, 24, 7, accent);
-      case ThemePreset.rivendell:
-        polygon(const [Offset(17, 60), Offset(46, 22), Offset(58, 41), Offset(83, 15), Offset(126, 61)], paint: accent);
-        path(
-          Path()
-            ..moveTo(19, 69)
-            ..quadraticBezierTo(72, 27, 125, 69)
-            ..moveTo(34, 69)
-            ..quadraticBezierTo(72, 42, 110, 69),
-        );
-        for (final x in [41.0, 57.0, 72.0, 87.0, 103.0]) {
-          final d = (x - 72).abs() / 40;
-          line(x, 49 + 15 * d * d, x, 57 + 13 * d * d);
-        }
-        path(
-          Path()
-            ..moveTo(60, 77)
-            ..quadraticBezierTo(75, 68, 90, 77),
-          accent,
-        );
-      case ThemePreset.mordor:
-        polygon(
-          const [Offset(16, 73), Offset(40, 56), Offset(69, 34), Offset(82, 34), Offset(105, 62), Offset(129, 73)],
-          closed: true,
-          filled: true,
-        );
-        path(
-          Path()
-            ..moveTo(70, 35)
-            ..lineTo(67, 48)
-            ..lineTo(80, 53)
-            ..lineTo(72, 70),
-          accent,
-        );
-        path(
-          Path()
-            ..moveTo(79, 33)
-            ..cubicTo(98, 22, 65, 24, 81, 14)
-            ..quadraticBezierTo(89, 9, 100, 15),
-          accent,
-        );
-        line(31, 47, 38, 43, accent);
-        line(108, 49, 115, 45, accent);
-      case ThemePreset.jedi:
-        canvas.drawOval(const Rect.fromLTWH(24, 31, 96, 28), accent);
-        circle(72, 45, 22, wash);
-        circle(72, 45, 22);
-        star(72, 45, 14);
-        line(58, 59, 86, 31);
-        line(58, 31, 86, 59);
-        star(114, 22, 4);
-      case ThemePreset.sith:
-        circle(72, 44, 23, wash);
-        circle(72, 44, 23, accent);
-        path(
-          Path()
-            ..moveTo(82, 24)
-            ..quadraticBezierTo(56, 43, 82, 64),
-        );
-        polygon(const [Offset(22, 64), Offset(49, 47), Offset(43, 65)], closed: true, filled: true);
-        polygon(const [Offset(122, 64), Offset(95, 47), Offset(101, 65)], closed: true, filled: true);
-        line(72, 12, 72, 18, accent);
-        line(72, 70, 72, 76, accent);
-      case ThemePreset.tatooine:
-        circle(53, 31, 13, accent);
-        circle(87, 25, 9, accent);
-        path(
-          Path()
-            ..moveTo(15, 63)
-            ..cubicTo(56, 38, 62, 65, 94, 53)
-            ..quadraticBezierTo(111, 47, 129, 60),
-        );
-        path(
-          Path()
-            ..moveTo(15, 74)
-            ..cubicTo(43, 60, 59, 76, 76, 68)
-            ..quadraticBezierTo(100, 55, 129, 73),
-          accent,
-        );
     }
     canvas.restore();
   }

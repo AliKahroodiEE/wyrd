@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import '../theme_design.dart';
 
 /// Card surface: stone-lit gradient, hairline border, generous radius.
 /// [accent] adds a thin glowing rule along the top edge for featured cards.
@@ -40,30 +41,21 @@ class Panel extends StatelessWidget {
         ],
       ),
     );
+    final palette = context.palette;
+    final frame = ThemeDesign.of(palette.preset).frame(BorderSide(color: palette.metal.withValues(alpha: .58)));
     return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: context.palette.surfaceGradient,
-        borderRadius: AppRadius.cardAll,
-        border: Border.all(color: context.palette.hairline),
-      ),
-      child: ClipRRect(
-        borderRadius: AppRadius.cardAll,
+      decoration: ShapeDecoration(gradient: palette.surfaceGradient, shape: frame),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(shape: frame, textDirection: Directionality.of(context)),
         child: Stack(
           children: [
-            if (accent != null)
-              PositionedDirectional(
-                top: 0,
-                start: AppSpace.xl,
-                end: AppSpace.xl,
-                child: Container(
-                  height: 2,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [accent!.withValues(alpha: 0), accent!, accent!.withValues(alpha: 0)],
-                    ),
-                  ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: ThemeEngraving(preset: palette.preset, color: palette.metal.withValues(alpha: .43)),
                 ),
               ),
+            ),
             Material(
               type: MaterialType.transparency,
               child: onTap == null ? content : InkWell(onTap: onTap, child: content),
@@ -75,7 +67,7 @@ class Panel extends StatelessWidget {
   }
 }
 
-/// Small-caps label with an optional glyph and trailing action.
+/// An inscribed section title with an optional glyph and trailing action.
 class SectionHeader extends StatelessWidget {
   const SectionHeader(this.text, {super.key, this.trailing, this.icon, this.color});
 
@@ -86,7 +78,8 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelSmall?.copyWith(color: color ?? context.palette.inkMuted);
+    final style = Theme.of(context).textTheme.titleLarge
+        ?.copyWith(color: color ?? context.palette.ink, fontSize: 14, height: 1.35);
     return Semantics(
       header: true,
       child: Row(
@@ -96,12 +89,7 @@ class SectionHeader extends StatelessWidget {
             const SizedBox(width: AppSpace.sm),
           ],
           Expanded(
-            child: Text(
-              Directionality.of(context) == TextDirection.ltr ? text.toUpperCase() : text,
-              style: style,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(text, style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           if (trailing != null) ...[
             const SizedBox(width: AppSpace.sm),
@@ -113,6 +101,7 @@ class SectionHeader extends StatelessWidget {
                 data: TextButtonThemeData(
                   style: TextButton.styleFrom(
                     minimumSize: const Size(0, 36),
+                    foregroundColor: context.palette.metal,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -141,10 +130,10 @@ class Pill extends StatelessWidget {
     final text = Theme.of(context).textTheme.labelMedium;
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.sm + 2, vertical: 3),
-      decoration: BoxDecoration(
-        color: filled ? color : color.withValues(alpha: 0.14),
-        borderRadius: AppRadius.pillAll,
-        border: filled ? null : Border.all(color: color.withValues(alpha: 0.35)),
+      decoration: ShapeDecoration(
+        color: filled ? color : color.withValues(alpha: .12),
+        shape: ThemeDesign.of(context.palette.preset)
+            .frame(BorderSide(color: color.withValues(alpha: .42)), scale: .42),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

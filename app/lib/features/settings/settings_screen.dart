@@ -159,7 +159,7 @@ class SettingsScreen extends ConsumerWidget {
                     const SizedBox(height: AppSpace.lg),
                     ExpansionTile(
                       tilePadding: EdgeInsetsDirectional.zero,
-                      leading: Icon(portraitGlyphs[profile.portrait] ?? Icons.castle_outlined),
+                      leading: PortraitSigil(profile.portrait),
                       title: Text(l10n.onbSigilTitle),
                       subtitle: Text(portraitLabel(l10n, profile.portrait)),
                       children: [

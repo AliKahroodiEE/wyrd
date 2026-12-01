@@ -32,26 +32,34 @@ void main() {
     }
   });
 
-  testWidgets('the new packs open and apply on a narrow screen', (tester) async {
+  testWidgets('only Wyrd and Hogwarts are offered as built-in themes on a narrow screen', (tester) async {
     final db = memoryDatabase();
     final repository = SettingsRepository(db);
+    await tester.runAsync(() => repository.updateThemes((_) => const ThemeLibrary(selected: 'sith')));
     await pumpQuestPage(
       tester,
       db,
       const Scaffold(body: SingleChildScrollView(child: ThemeLibraryPicker())),
       size: const Size(320, 700),
     );
-    for (final (pack, label, preset) in [
-      ('Avatar: The Last Airbender', 'Earth Kingdom', ThemePreset.earthKingdom),
-      ('The Lord of the Rings', 'Rivendell', ThemePreset.rivendell),
-      ('Star Wars', 'Tatooine', ThemePreset.tatooine),
-    ]) {
-      await tapVisible(tester, find.text(pack));
-      await tapVisible(tester, find.text(label));
-      expect((await tester.runAsync(repository.themes))?.active?.accent, preset.style.accent);
-      expect(tester.takeException(), isNull);
-      await tapVisible(tester, find.text(pack));
+    expect(find.text('Wyrd original'), findsOneWidget);
+    for (final retired in ['Avatar: The Last Airbender', 'The Lord of the Rings', 'Star Wars']) {
+      expect(find.text(retired), findsNothing);
     }
+    expect((await tester.runAsync(repository.themes))?.active, isNull);
+    await tapVisible(tester, find.text('Hogwarts'));
+    for (final (label, preset) in [
+      ('Gryffindor', ThemePreset.gryffindor),
+      ('Slytherin', ThemePreset.slytherin),
+      ('Ravenclaw', ThemePreset.ravenclaw),
+      ('Hufflepuff', ThemePreset.hufflepuff),
+    ]) {
+      await tapVisible(tester, find.text(label));
+      expect((await tester.runAsync(repository.themes))?.preset, preset);
+      expect(tester.takeException(), isNull);
+    }
+    await tapVisible(tester, find.text('Wyrd original'));
+    expect((await tester.runAsync(repository.themes))?.active, isNull);
     await closeDatabase(tester, db);
   });
 
