@@ -36,129 +36,42 @@ class ThemeStyle {
   }
 }
 
-enum ThemePack { hogwarts, avatar, middleEarth, starWars }
-
 enum ThemePreset {
   gryffindor(
-    ThemePack.hogwarts,
-    ThemeStyle(accent: Color(0xFF9C2738), highlight: Color(0xFFF4C65D), tint: Color(0xFF6A2937)),
+    ThemeStyle(
+      accent: Color(0xFF9C2738),
+      highlight: Color(0xFFF4C65D),
+      tint: Color(0xFF6A2937),
+      darkCanvas: Color(0xFF1A1011),
+    ),
   ),
   slytherin(
-    ThemePack.hogwarts,
-    ThemeStyle(accent: Color(0xFF247357), highlight: Color(0xFFC2CED1), tint: Color(0xFF173E35)),
+    ThemeStyle(
+      accent: Color(0xFF247357),
+      highlight: Color(0xFFC2CED1),
+      tint: Color(0xFF173E35),
+      darkCanvas: Color(0xFF101A18),
+    ),
   ),
   ravenclaw(
-    ThemePack.hogwarts,
-    ThemeStyle(accent: Color(0xFF254F97), highlight: Color(0xFFC1CDE2), tint: Color(0xFF252F61)),
+    ThemeStyle(
+      accent: Color(0xFF254F97),
+      highlight: Color(0xFFC1CDE2),
+      tint: Color(0xFF252F61),
+      darkCanvas: Color(0xFF101725),
+    ),
   ),
   hufflepuff(
-    ThemePack.hogwarts,
-    ThemeStyle(accent: Color(0xFFE3AE26), highlight: Color(0xFF242128), tint: Color(0xFF6B542A)),
-  ),
-  waterTribe(
-    ThemePack.avatar,
     ThemeStyle(
-      accent: Color(0xFF17648A),
-      highlight: Color(0xFF85D9E7),
-      tint: Color(0xFF245A79),
-      lightCanvas: Color(0xFFE7F2F5),
-      darkCanvas: Color(0xFF071923),
-    ),
-  ),
-  earthKingdom(
-    ThemePack.avatar,
-    ThemeStyle(
-      accent: Color(0xFF286243),
-      highlight: Color(0xFFC7AC63),
-      tint: Color(0xFF28492F),
-      lightCanvas: Color(0xFFE4EFE7),
-      darkCanvas: Color(0xFF112018),
-    ),
-  ),
-  fireNation(
-    ThemePack.avatar,
-    ThemeStyle(
-      accent: Color(0xFFA03527),
-      highlight: Color(0xFFDE8751),
-      tint: Color(0xFF702B22),
-      lightCanvas: Color(0xFFF6ECE6),
-      darkCanvas: Color(0xFF21100E),
-    ),
-  ),
-  airNomads(
-    ThemePack.avatar,
-    ThemeStyle(
-      accent: Color(0xFF8A540D),
-      highlight: Color(0xFFE5BC65),
-      tint: Color(0xFF8F753D),
-      lightCanvas: Color(0xFFF7F2DE),
-      darkCanvas: Color(0xFF21190E),
-    ),
-  ),
-  shire(
-    ThemePack.middleEarth,
-    ThemeStyle(
-      accent: Color(0xFF627A2B),
-      highlight: Color(0xFFDAC691),
-      tint: Color(0xFF5A7040),
-      lightCanvas: Color(0xFFEDF0DC),
-      darkCanvas: Color(0xFF131C10),
-    ),
-  ),
-  rivendell(
-    ThemePack.middleEarth,
-    ThemeStyle(
-      accent: Color(0xFF456770),
-      highlight: Color(0xFFBCCCCC),
-      tint: Color(0xFF566D70),
-      lightCanvas: Color(0xFFEDF2F0),
-      darkCanvas: Color(0xFF121B21),
-    ),
-  ),
-  mordor(
-    ThemePack.middleEarth,
-    ThemeStyle(
-      accent: Color(0xFFA33423),
-      highlight: Color(0xFFEA7138),
-      tint: Color(0xFF4A2728),
-      lightCanvas: Color(0xFFECE6E4),
-      darkCanvas: Color(0xFF170C10),
-    ),
-  ),
-  jedi(
-    ThemePack.starWars,
-    ThemeStyle(
-      accent: Color(0xFF315DB3),
-      highlight: Color(0xFFE4DDBD),
-      tint: Color(0xFF4A649F),
-      lightCanvas: Color(0xFFEBEFF8),
-      darkCanvas: Color(0xFF10192A),
-    ),
-  ),
-  sith(
-    ThemePack.starWars,
-    ThemeStyle(
-      accent: Color(0xFFA82440),
-      highlight: Color(0xFFE36670),
-      tint: Color(0xFF3E1B32),
-      lightCanvas: Color(0xFFF0E8EE),
-      darkCanvas: Color(0xFF150C18),
-    ),
-  ),
-  tatooine(
-    ThemePack.starWars,
-    ThemeStyle(
-      accent: Color(0xFF9A5A37),
-      highlight: Color(0xFFD6AF70),
-      tint: Color(0xFF8A6551),
-      lightCanvas: Color(0xFFF5EBDD),
-      darkCanvas: Color(0xFF231712),
+      accent: Color(0xFFE3AE26),
+      highlight: Color(0xFF242128),
+      tint: Color(0xFF6B542A),
+      darkCanvas: Color(0xFF20190E),
     ),
   );
 
-  const ThemePreset(this.pack, this.style);
+  const ThemePreset(this.style);
 
-  final ThemePack pack;
   final ThemeStyle style;
 }
 

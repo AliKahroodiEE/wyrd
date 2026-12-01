@@ -2861,7 +2861,7 @@ abstract class AppLocalizations {
   /// No description provided for @themePresets.
   ///
   /// In en, this message translates to:
-  /// **'Color palettes'**
+  /// **'Built-in themes'**
   String get themePresets;
 
   /// No description provided for @themePackHogwarts.
@@ -2869,84 +2869,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hogwarts'**
   String get themePackHogwarts;
-
-  /// No description provided for @themePackAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Avatar: The Last Airbender'**
-  String get themePackAvatar;
-
-  /// No description provided for @themePackMiddleEarth.
-  ///
-  /// In en, this message translates to:
-  /// **'The Lord of the Rings'**
-  String get themePackMiddleEarth;
-
-  /// No description provided for @themePackStarWars.
-  ///
-  /// In en, this message translates to:
-  /// **'Star Wars'**
-  String get themePackStarWars;
-
-  /// No description provided for @themeWaterTribe.
-  ///
-  /// In en, this message translates to:
-  /// **'Water Tribe'**
-  String get themeWaterTribe;
-
-  /// No description provided for @themeEarthKingdom.
-  ///
-  /// In en, this message translates to:
-  /// **'Earth Kingdom'**
-  String get themeEarthKingdom;
-
-  /// No description provided for @themeFireNation.
-  ///
-  /// In en, this message translates to:
-  /// **'Fire Nation'**
-  String get themeFireNation;
-
-  /// No description provided for @themeAirNomads.
-  ///
-  /// In en, this message translates to:
-  /// **'Air Nomads'**
-  String get themeAirNomads;
-
-  /// No description provided for @themeShire.
-  ///
-  /// In en, this message translates to:
-  /// **'The Shire'**
-  String get themeShire;
-
-  /// No description provided for @themeRivendell.
-  ///
-  /// In en, this message translates to:
-  /// **'Rivendell'**
-  String get themeRivendell;
-
-  /// No description provided for @themeMordor.
-  ///
-  /// In en, this message translates to:
-  /// **'Mordor'**
-  String get themeMordor;
-
-  /// No description provided for @themeJedi.
-  ///
-  /// In en, this message translates to:
-  /// **'Jedi'**
-  String get themeJedi;
-
-  /// No description provided for @themeSith.
-  ///
-  /// In en, this message translates to:
-  /// **'Sith'**
-  String get themeSith;
-
-  /// No description provided for @themeTatooine.
-  ///
-  /// In en, this message translates to:
-  /// **'Tatooine'**
-  String get themeTatooine;
 
   /// No description provided for @themeOriginal.
   ///

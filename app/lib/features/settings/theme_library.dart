@@ -72,14 +72,13 @@ class ThemeLibraryPicker extends ConsumerWidget {
         const SizedBox(height: AppSpace.sm),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: ChoiceChip(
+          child: OutlinedButton.icon(
+            icon: Icon(library.active == null ? Icons.check_rounded : Icons.auto_stories_outlined),
             label: Text(l10n.themeOriginal),
-            selected: library.active == null,
-            onSelected: (_) => select(null),
+            onPressed: () => select(null),
           ),
         ),
-        for (final pack in ThemePack.values)
-          _PresetPack(key: PageStorageKey(pack), pack: pack, selected: library.selected, onSelected: select),
+        _HogwartsPack(selected: library.selected, onSelected: select),
         const SizedBox(height: AppSpace.lg),
         Text(l10n.themeCustomHeading, style: text.labelMedium),
         for (final theme in library.custom)
@@ -117,36 +116,28 @@ class ThemeLibraryPicker extends ConsumerWidget {
   }
 }
 
-class _PresetPack extends StatelessWidget {
-  const _PresetPack({super.key, required this.pack, required this.selected, required this.onSelected});
-
-  final ThemePack pack;
+class _HogwartsPack extends StatelessWidget {
+  const _HogwartsPack({required this.selected, required this.onSelected});
   final String? selected;
   final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final presets = ThemePreset.values.where((preset) => preset.pack == pack);
-    final (title, icon) = switch (pack) {
-      ThemePack.hogwarts => (l10n.themePackHogwarts, Icons.auto_fix_high_rounded),
-      ThemePack.avatar => (l10n.themePackAvatar, Icons.air_rounded),
-      ThemePack.middleEarth => (l10n.themePackMiddleEarth, Icons.landscape_outlined),
-      ThemePack.starWars => (l10n.themePackStarWars, Icons.auto_awesome_outlined),
-    };
     return ExpansionTile(
+      key: const PageStorageKey('hogwarts'),
       tilePadding: EdgeInsetsDirectional.zero,
       childrenPadding: const EdgeInsetsDirectional.only(bottom: AppSpace.md),
-      initiallyExpanded: presets.any((preset) => preset.name == selected),
-      leading: Icon(icon, color: context.palette.accent),
-      title: Text(title),
+      initiallyExpanded: ThemePreset.values.any((preset) => preset.name == selected),
+      leading: Icon(Icons.auto_fix_high_rounded, color: context.palette.accent),
+      title: Text(l10n.themePackHogwarts),
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
             final minimumWidth = MediaQuery.textScalerOf(context).scale(145);
             final available = ((constraints.maxWidth + AppSpace.sm) / (minimumWidth + AppSpace.sm)).floor();
-            final columns = available >= presets.length
-                ? presets.length
+            final columns = available >= ThemePreset.values.length
+                ? ThemePreset.values.length
                 : available >= 2
                 ? 2
                 : 1;
@@ -157,7 +148,7 @@ class _PresetPack extends StatelessWidget {
                 spacing: AppSpace.sm,
                 runSpacing: AppSpace.sm,
                 children: [
-                  for (final preset in presets)
+                  for (final preset in ThemePreset.values)
                     SizedBox(
                       width: width,
                       child: _PresetCard(
@@ -192,16 +183,6 @@ class _PresetCard extends StatelessWidget {
       ThemePreset.slytherin => l10n.themeSlytherin,
       ThemePreset.ravenclaw => l10n.themeRavenclaw,
       ThemePreset.hufflepuff => l10n.themeHufflepuff,
-      ThemePreset.waterTribe => l10n.themeWaterTribe,
-      ThemePreset.earthKingdom => l10n.themeEarthKingdom,
-      ThemePreset.fireNation => l10n.themeFireNation,
-      ThemePreset.airNomads => l10n.themeAirNomads,
-      ThemePreset.shire => l10n.themeShire,
-      ThemePreset.rivendell => l10n.themeRivendell,
-      ThemePreset.mordor => l10n.themeMordor,
-      ThemePreset.jedi => l10n.themeJedi,
-      ThemePreset.sith => l10n.themeSith,
-      ThemePreset.tatooine => l10n.themeTatooine,
     };
     return Semantics(
       selected: selected,

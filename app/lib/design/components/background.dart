@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme_design.dart';
 import '../tokens.dart';
 import 'theme_artwork.dart';
 
@@ -60,19 +61,24 @@ class _BackdropPainter extends CustomPainter {
         highlight: palette.flame.withValues(alpha: 0.12),
       ).paint(canvas, Size(width, height));
       canvas.restore();
-      return;
+    } else {
+      final diameter = math.min(size.width * .85, 390.0);
+      canvas.save();
+      canvas.translate(direction == TextDirection.ltr ? size.width - diameter * .76 : -diameter * .24, -diameter * .36);
+      SealEngraving(palette.metal.withValues(alpha: .21)).paint(canvas, Size.square(diameter));
+      canvas.restore();
     }
 
-    // Fixed seed: the same sky every time, denser near the top.
+    // Fixed seed: the same paper grain every time, denser near the top.
     final rnd = math.Random(11);
     final strength = palette.isDark ? 1.0 : 0.55;
-    final count = (size.width * size.height / 26000).clamp(18, 64).round();
+    final count = (size.width * size.height / 6500).clamp(30, 144).round();
     final dot = Paint();
     for (var i = 0; i < count; i++) {
       final x = rnd.nextDouble() * size.width;
       final y = math.pow(rnd.nextDouble(), 1.5) * size.height;
       final r = 0.6 + math.pow(rnd.nextDouble(), 3) * 1.8;
-      final a = (0.06 + rnd.nextDouble() * 0.22) * strength * (1 - 0.6 * y / size.height);
+      final a = (0.04 + rnd.nextDouble() * 0.16) * strength * (1 - 0.6 * y / size.height);
       if (r > 1.6) {
         // A few larger embers get a faint halo.
         canvas.drawCircle(Offset(x, y), r * 3.2, dot..color = palette.mote.withValues(alpha: a * 0.18));

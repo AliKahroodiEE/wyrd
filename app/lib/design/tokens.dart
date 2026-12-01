@@ -18,7 +18,7 @@ abstract final class AppColors {
 
 /// Theme-dependent colours. Read with `context.palette`.
 ///
-/// Dark is "Ashen Codex": cold stone, ember light. Light is "Vellum":
+/// Dark is "Ashen Codex": copper-bound pages and ember light. Light is "Vellum":
 /// warm parchment, iron-gall ink and crimson seals.
 @immutable
 class Palette extends ThemeExtension<Palette> {
@@ -61,27 +61,27 @@ class Palette extends ThemeExtension<Palette> {
 
   static const dark = Palette._(
     brightness: Brightness.dark,
-    canvas: Color(0xFF09090E),
-    sunken: Color(0xFF111320),
-    surface: Color(0xFF181C2B),
-    surfaceHigh: Color(0xFF222839),
-    surfaceTop: Color(0xFF1C2132),
-    surfaceBottom: Color(0xFF151927),
-    hairline: Color(0xFF2C3346),
+    canvas: Color(0xFF110D10),
+    sunken: Color(0xFF1B1316),
+    surface: Color(0xFF251A1D),
+    surfaceHigh: Color(0xFF322329),
+    surfaceTop: Color(0xFF2A1E22),
+    surfaceBottom: Color(0xFF20161B),
+    hairline: Color(0xFF574039),
     accentContainer: Color(0xFF4A1A26),
     selection: Color(0x4DC0202D),
     ink: Color(0xFFF1EBDF),
-    inkSoft: Color(0xFFC9CCD6),
-    inkMuted: Color(0xFF8E94A3),
-    inkFaint: Color(0xFF5A6074),
+    inkSoft: Color(0xFFE1D2C3),
+    inkMuted: Color(0xFFBCA9A3),
+    inkFaint: Color(0xFF8B7476),
     accent: Color(0xFFFF5A64),
     flame: Color(0xFFFF8A4C),
     arcane: Color(0xFF8B6CFF),
     gold: Color(0xFFE2B45C),
     success: Color(0xFF3FCB8E),
     warning: Color(0xFFF0A93B),
-    glow: Color(0xFF241A36),
-    glowSecondary: Color(0xFF1E0F17),
+    glow: Color(0xFF331D24),
+    glowSecondary: Color(0xFF26191A),
     mote: Color(0xFFFF8A4C),
     strength: Color(0xFFF0663E),
     intelligence: Color(0xFF5B95FF),
@@ -90,16 +90,18 @@ class Palette extends ThemeExtension<Palette> {
     vitality: Color(0xFF3FCB8E),
     social: Color(0xFFFF73A8),
     cardShadow: [],
+    action: Color(0xFF8B2839),
+    actionEnd: Color(0xFF965239),
   );
 
   static const light = Palette._(
     brightness: Brightness.light,
-    canvas: Color(0xFFF4EDE1),
-    sunken: Color(0xFFECE3D3),
-    surface: Color(0xFFFDFAF4),
+    canvas: Color(0xFFF2E7D1),
+    sunken: Color(0xFFEBDDCA),
+    surface: Color(0xFFFAF0DE),
     surfaceHigh: Color(0xFFE6DCC9),
-    surfaceTop: Color(0xFFFFFDF9),
-    surfaceBottom: Color(0xFFF9F3E9),
+    surfaceTop: Color(0xFFFFF7E7),
+    surfaceBottom: Color(0xFFF5E8D3),
     hairline: Color(0xFFDCCFB8),
     accentContainer: Color(0xFFF7DCDC),
     selection: Color(0x26C0202D),
@@ -123,6 +125,8 @@ class Palette extends ThemeExtension<Palette> {
     vitality: Color(0xFF178457),
     social: Color(0xFFC42F6C),
     cardShadow: [BoxShadow(color: Color(0x1A3B2414), blurRadius: 22, offset: Offset(0, 8), spreadRadius: -10)],
+    action: Color(0xFF8B2839),
+    actionEnd: Color(0xFF965239),
   );
 
   final Brightness brightness;

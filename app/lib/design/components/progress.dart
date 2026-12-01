@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:wyrd_engine/wyrd_engine.dart';
 
 import '../sigils.dart';
+import '../theme_design.dart';
 import '../tokens.dart';
 import 'motion.dart';
 
@@ -20,16 +21,18 @@ class XpBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final f = fraction.isFinite ? fraction.clamp(0.0, 1.0) : 0.0;
     final c = color;
+    final p = context.palette;
+    const edge = BorderRadius.all(Radius.circular(2));
     return Semantics(
       label: semanticsLabel,
       value: '${(f * 100).round()}%',
       child: ClipRRect(
-        borderRadius: AppRadius.pillAll,
+        borderRadius: edge,
         child: SizedBox(
           height: height,
           child: Stack(
             children: [
-              Positioned.fill(child: ColoredBox(color: (c ?? context.palette.accent).withValues(alpha: 0.12))),
+              Positioned.fill(child: ColoredBox(color: (c ?? p.accent).withValues(alpha: .12))),
               TweenAnimationBuilder<double>(
                 tween: Tween(end: f),
                 duration: motion(context, AppMotion.reveal),
@@ -39,10 +42,7 @@ class XpBar extends StatelessWidget {
                   widthFactor: value,
                   heightFactor: 1,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: AppRadius.pillAll,
-                      gradient: c == null ? context.palette.actionGradient : context.palette.tint(c),
-                    ),
+                    decoration: BoxDecoration(borderRadius: edge, gradient: c == null ? p.actionGradient : p.tint(c)),
                   ),
                 ),
               ),
@@ -196,13 +196,14 @@ class StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final p = context.palette;
+    final frame = ThemeDesign.of(p.preset);
     if (vertical) {
       return Container(
         padding: const EdgeInsetsDirectional.all(AppSpace.md),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: color.withValues(alpha: 0.07),
-          borderRadius: AppRadius.softAll,
-          border: Border.all(color: color.withValues(alpha: 0.22)),
+          shape: frame.frame(BorderSide(color: p.metal.withValues(alpha: .42)), scale: .65),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,10 +218,9 @@ class StatTile extends StatelessWidget {
     }
     return Container(
       padding: const EdgeInsetsDirectional.all(AppSpace.md),
-      decoration: BoxDecoration(
-        color: context.palette.sunken.withValues(alpha: 0.7),
-        borderRadius: AppRadius.softAll,
-        border: Border.all(color: context.palette.hairline),
+      decoration: ShapeDecoration(
+        color: p.sunken.withValues(alpha: .7),
+        shape: frame.frame(BorderSide(color: p.metal.withValues(alpha: .35)), scale: .65),
       ),
       child: Row(
         children: [
@@ -259,19 +259,20 @@ class LevelSeal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = context.palette;
     return Semantics(
       label: '$caption $level',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs + 2),
-        decoration: BoxDecoration(
-          gradient: context.palette.actionDiagonal,
-          borderRadius: AppRadius.pillAll,
-          boxShadow: AppShadows.glow(context.palette.accent, strength: 0.4, blur: 14),
+        decoration: ShapeDecoration(
+          color: palette.sunken,
+          shape: ThemeDesign.of(palette.preset)
+              .frame(BorderSide(color: palette.metal.withValues(alpha: .78)), scale: .5),
         ),
         child: Text(
           '$caption $level',
-          style: text.labelLarge?.copyWith(color: context.palette.onAction, fontWeight: FontWeight.w800),
+          style: text.labelLarge?.copyWith(color: palette.ink, fontWeight: FontWeight.w700),
         ),
       ),
     );

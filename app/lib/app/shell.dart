@@ -139,8 +139,7 @@ class AdaptiveShell extends ConsumerWidget {
   }
 }
 
-/// Bottom navigation on phones: a floating, rounded "island" over the
-/// backdrop, keeping Material's NavigationBar for semantics and focus.
+/// A framed navigation plate that keeps Material's semantics and focus.
 class _FloatingNavBar extends StatelessWidget {
   const _FloatingNavBar({required this.destinations, required this.selected, required this.onSelect});
 
@@ -148,17 +147,10 @@ class _FloatingNavBar extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelect;
 
-  static const _radius = BorderRadius.all(Radius.circular(26));
-
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final shape = p.preset == null
-        ? RoundedRectangleBorder(
-            borderRadius: _radius,
-            side: BorderSide(color: p.hairline),
-          )
-        : ThemeDesign.of(p.preset).frame(BorderSide(color: p.accent.withValues(alpha: .53)));
+    final shape = ThemeDesign.of(p.preset).frame(BorderSide(color: p.metal.withValues(alpha: .66)), scale: .8);
     return SafeArea(
       top: false,
       // Symmetric, so it needs no direction.
@@ -173,12 +165,28 @@ class _FloatingNavBar extends StatelessWidget {
         ),
         child: ClipPath(
           clipper: ShapeBorderClipper(shape: shape, textDirection: Directionality.of(context)),
-          child: NavigationBar(
-            selectedIndex: selected,
-            onDestinationSelected: onSelect,
-            destinations: [
-              for (final d in destinations)
-                NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: d.label),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: ThemeEngraving(preset: p.preset, color: p.metal.withValues(alpha: .48)),
+                  ),
+                ),
+              ),
+              // Keep the indicator and labels inside the trim, including the
+              // corner ornaments and the side engraving on Slytherin.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: NavigationBar(
+                  selectedIndex: selected,
+                  onDestinationSelected: onSelect,
+                  destinations: [
+                    for (final d in destinations)
+                      NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: d.label),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -218,49 +226,60 @@ class _Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final preset = context.palette.preset;
-    return Container(
-      width: 256,
-      color: context.palette.sunken.withValues(alpha: 0.85),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(AppSpace.xl, AppSpace.xl, AppSpace.xl, AppSpace.lg),
-              child: Wordmark(),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.lg),
-              child: GlowButton(label: l10n.quickAdd, icon: Icons.add_rounded, onPressed: onNewQuest),
-            ),
-            const SizedBox(height: AppSpace.lg),
-            for (var i = 0; i < destinations.length; i++)
-              _SidebarItem(destination: destinations[i], selected: i == selected, onTap: () => onSelect(i)),
-            if (preset == null)
-              const Spacer()
-            else
+    final p = context.palette;
+    final preset = p.preset;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: p.surfaceGradient,
+        border: BorderDirectional(end: BorderSide(color: p.metal.withValues(alpha: .48))),
+      ),
+      child: SizedBox(
+        width: 256,
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(AppSpace.xl, AppSpace.xl, AppSpace.xl, AppSpace.lg),
+                child: Wordmark(),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.lg),
+                child: GlowButton(label: l10n.quickAdd, icon: Icons.add_rounded, onPressed: onNewQuest),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              for (var i = 0; i < destinations.length; i++)
+                _SidebarItem(destination: destinations[i], selected: i == selected, onTap: () => onSelect(i)),
               Expanded(
                 child: LayoutBuilder(
-                  builder: (_, constraints) => constraints.maxHeight < 76
+                  builder: (_, constraints) => constraints.maxHeight < 100
                       ? const SizedBox.shrink()
                       : Center(
-                          child: SizedBox(width: 145, height: 86, child: ThemeArtwork(preset: preset)),
+                          child: preset == null
+                              ? CustomPaint(
+                                  painter: SealEngraving(p.metal.withValues(alpha: .52)),
+                                  child: SizedBox.square(
+                                    dimension: 90,
+                                    child: Icon(Icons.auto_stories_outlined, color: p.metal, size: 30),
+                                  ),
+                                )
+                              : SizedBox(width: 152, height: 91, child: ThemeArtwork(preset: preset)),
                         ),
                 ),
               ),
-            const Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(AppSpace.lg, 0, AppSpace.lg, AppSpace.md),
-              child: ThemeSegments(),
-            ),
-            const Divider(),
-            _SidebarItem(
-              destination: _Destination(Icons.settings_outlined, Icons.settings, l10n.navSettings),
-              selected: false,
-              onTap: () => context.push('/settings'),
-            ),
-            const SizedBox(height: AppSpace.md),
-          ],
+              const Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(AppSpace.lg, 0, AppSpace.lg, AppSpace.md),
+                child: ThemeSegments(),
+              ),
+              const Divider(),
+              _SidebarItem(
+                destination: _Destination(Icons.settings_outlined, Icons.settings, l10n.navSettings),
+                selected: false,
+                onTap: () => context.push('/settings'),
+              ),
+              const SizedBox(height: AppSpace.md),
+            ],
+          ),
         ),
       ),
     );
@@ -278,9 +297,8 @@ class _SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final p = context.palette;
-    final shape = p.preset == null
-        ? const RoundedRectangleBorder(borderRadius: AppRadius.softAll)
-        : ThemeDesign.of(p.preset).frame(BorderSide.none, scale: .52);
+    final shape = ThemeDesign.of(p.preset)
+        .frame(selected ? BorderSide(color: p.metal.withValues(alpha: .54)) : BorderSide.none, scale: .72);
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.md, vertical: 2),
       child: Material(
@@ -299,16 +317,13 @@ class _SidebarItem extends StatelessWidget {
                   width: 3,
                   height: 22,
                   margin: const EdgeInsetsDirectional.only(start: 2),
-                  decoration: BoxDecoration(
-                    gradient: selected ? p.actionDiagonal : null,
-                    borderRadius: AppRadius.pillAll,
-                  ),
+                  color: selected ? p.metal : Colors.transparent,
                 ),
                 Padding(
                   padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.md, vertical: AppSpace.md),
                   child: Icon(
                     selected ? destination.selectedIcon : destination.icon,
-                    color: selected ? context.palette.accent : context.palette.inkMuted,
+                    color: selected ? p.metal : p.inkMuted,
                     size: 21,
                   ),
                 ),

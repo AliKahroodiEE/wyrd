@@ -44,10 +44,9 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
 
   final hairlineSide = BorderSide(color: p.hairline);
   final design = ThemeDesign.of(p.preset);
-  final softShape = p.preset == null
-      ? const RoundedRectangleBorder(borderRadius: AppRadius.softAll)
-      : design.frame(BorderSide.none, scale: .75);
-  final pillShape = p.preset == null ? const StadiumBorder() : design.frame(BorderSide.none, scale: .85);
+  final softShape = design.frame(BorderSide.none, scale: .75);
+  final pillShape = design.frame(BorderSide.none, scale: .85);
+  final plateShape = design.frame(BorderSide(color: p.metal.withValues(alpha: .55)), scale: .7);
   final buttonText = text.labelLarge!;
   final overlay = p.isDark
       ? const SystemUiOverlayStyle(
@@ -120,7 +119,7 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: p.accent,
+        foregroundColor: p.metal,
         minimumSize: const Size(48, 44),
         shape: softShape,
         textStyle: buttonText,
@@ -186,24 +185,25 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       indicatorColor: p.selection,
-      indicatorShape: const StadiumBorder(),
+      indicatorShape: plateShape,
       elevation: 0,
       height: 64,
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (s) => text.labelMedium!.copyWith(
+        (s) => text.labelSmall!.copyWith(
           color: s.contains(WidgetState.selected) ? p.ink : p.inkMuted,
           fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          letterSpacing: 0,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
-        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? p.accent : p.inkMuted),
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? p.metal : p.inkMuted),
       ),
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: p.sunken.withValues(alpha: p.isDark ? 0.85 : 0.6),
       indicatorColor: p.selection,
-      indicatorShape: const StadiumBorder(),
-      selectedIconTheme: IconThemeData(color: p.accent),
+      indicatorShape: plateShape,
+      selectedIconTheme: IconThemeData(color: p.metal),
       unselectedIconTheme: IconThemeData(color: p.inkMuted),
       selectedLabelTextStyle: text.labelMedium!.copyWith(color: p.ink, fontWeight: FontWeight.w700),
       unselectedLabelTextStyle: text.labelMedium!.copyWith(color: p.inkMuted),
@@ -224,7 +224,7 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
       backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll, side: hairlineSide),
+      shape: design.frame(BorderSide(color: p.metal.withValues(alpha: .65))),
       titleTextStyle: text.titleMedium,
       contentTextStyle: text.bodyMedium,
     ),
