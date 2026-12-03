@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import '../../core/locale/regional_settings.dart';
 import '../../data/models.dart';
 import '../../data/remote/backend.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../design/components/background.dart';
 import '../../design/components/panel.dart';
 import '../../design/tokens.dart';
 import '../../design/sigils.dart';
@@ -53,6 +55,8 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 76,
+        titleTextStyle: text.headlineMedium,
         title: Text(l10n.settingsTitle),
         leading: context.canPop()
             ? null
@@ -62,10 +66,10 @@ class SettingsScreen extends ConsumerWidget {
                 onPressed: () => context.go('/character'),
               ),
       ),
-      body: Align(
-        alignment: AlignmentDirectional.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+      body: AppBackground(
+        reducedEffects: profile.reducedEffects,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: math.max(0, (MediaQuery.sizeOf(context).width - 720) / 2)),
           child: ListView(
             padding: const EdgeInsetsDirectional.all(AppSpace.lg),
             children: [

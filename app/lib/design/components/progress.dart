@@ -199,19 +199,15 @@ class StatTile extends StatelessWidget {
     final p = context.palette;
     final frame = ThemeDesign.of(p.preset);
     if (vertical) {
-      return Container(
-        padding: const EdgeInsetsDirectional.all(AppSpace.md),
-        decoration: ShapeDecoration(
-          color: color.withValues(alpha: 0.07),
-          shape: frame.frame(BorderSide(color: p.metal.withValues(alpha: .42)), scale: .65),
-        ),
+      return Padding(
+        padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpace.xs, horizontal: AppSpace.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, size: 20, color: color),
             const SizedBox(height: AppSpace.sm),
-            Text(value, style: text.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-            Text(label, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(value, style: text.titleSmall),
+            Text(label, style: text.bodySmall),
           ],
         ),
       );

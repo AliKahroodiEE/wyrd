@@ -57,6 +57,7 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final inset = WidthClass.of(MediaQuery.sizeOf(context).width).pageInset;
     final f = ref.fmt(context);
     final firstWeekday = ref.watch(regionalProvider).firstWeekday;
     final range = _range(f, firstWeekday, _offset);
@@ -78,6 +79,9 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
+        toolbarHeight: 76,
+        titleSpacing: inset,
+        titleTextStyle: Theme.of(context).textTheme.headlineMedium,
         title: Text(l10n.chronicleTitle),
         actions: [
           TextButton.icon(
@@ -89,20 +93,23 @@ class _ChronicleScreenState extends ConsumerState<ChronicleScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsetsDirectional.all(AppSpace.lg),
+        padding: EdgeInsetsDirectional.fromSTEB(inset, AppSpace.md, inset, AppSpace.xl),
         children: [
-          SegmentedButton<ChroniclePeriod>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: ChroniclePeriod.week, label: Text(l10n.periodWeek)),
-              ButtonSegment(value: ChroniclePeriod.month, label: Text(l10n.periodMonth)),
-              ButtonSegment(value: ChroniclePeriod.year, label: Text(l10n.periodYear)),
-            ],
-            selected: {_period},
-            onSelectionChanged: (s) => setState(() {
-              _period = s.first;
-              _offset = 0;
-            }),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SegmentedButton<ChroniclePeriod>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: ChroniclePeriod.week, label: Text(l10n.periodWeek)),
+                ButtonSegment(value: ChroniclePeriod.month, label: Text(l10n.periodMonth)),
+                ButtonSegment(value: ChroniclePeriod.year, label: Text(l10n.periodYear)),
+              ],
+              selected: {_period},
+              onSelectionChanged: (s) => setState(() {
+                _period = s.first;
+                _offset = 0;
+              }),
+            ),
           ),
           const SizedBox(height: AppSpace.md),
           Row(
