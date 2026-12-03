@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
 import '../theme_style.dart';
 
 enum HogwartsHouse {
@@ -24,7 +25,12 @@ enum HogwartsHouse {
   };
 
   String get crestAsset => 'assets/themes/hogwarts/$name-crest.webp';
-  String get roomAsset => 'assets/themes/hogwarts/$name-room.webp';
+  String label(AppLocalizations l10n) => switch (this) {
+    gryffindor => l10n.themeGryffindor,
+    slytherin => l10n.themeSlytherin,
+    ravenclaw => l10n.themeRavenclaw,
+    hufflepuff => l10n.themeHufflepuff,
+  };
 }
 
 /// A decorative house crest. The selected theme or profile supplies its label.
@@ -45,14 +51,4 @@ class HogwartsCrest extends StatelessWidget {
       excludeFromSemantics: true,
     ),
   );
-}
-
-class HogwartsRoom extends StatelessWidget {
-  const HogwartsRoom({super.key, required this.house});
-
-  final HogwartsHouse house;
-
-  @override
-  Widget build(BuildContext context) =>
-      Image.asset(house.roomAsset, fit: BoxFit.cover, alignment: Alignment.topCenter, excludeFromSemantics: true);
 }

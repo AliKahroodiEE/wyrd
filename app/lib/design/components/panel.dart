@@ -42,7 +42,7 @@ class Panel extends StatelessWidget {
       ),
     );
     final palette = context.palette;
-    final frame = ThemeDesign.of(palette.preset).frame(BorderSide(color: palette.metal.withValues(alpha: .58)));
+    final frame = ThemeDesign.of(palette.preset).frame(BorderSide(color: palette.metal.withValues(alpha: .36)));
     return DecoratedBox(
       decoration: ShapeDecoration(gradient: palette.surfaceGradient, shape: frame),
       child: ClipPath(
@@ -52,7 +52,7 @@ class Panel extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
-                  painter: ThemeEngraving(preset: palette.preset, color: palette.metal.withValues(alpha: .43)),
+                  painter: ThemeEngraving(preset: palette.preset, color: palette.metal.withValues(alpha: .22)),
                 ),
               ),
             ),
@@ -79,7 +79,7 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.titleLarge
-        ?.copyWith(color: color ?? context.palette.ink, fontSize: 14, height: 1.35);
+        ?.copyWith(color: color ?? context.palette.ink, fontSize: 16, height: 1.35);
     return Semantics(
       header: true,
       child: Row(

@@ -16,6 +16,15 @@ on:
         description: Release tag to build, such as v1.0.0 (default v + the version in app/pubspec.yaml)
         required: false
         type: string
+      upgrade_from:
+        description: Optional existing release tag to install before checking an update
+        required: false
+        type: string
+      preview:
+        description: Build a signed test APK without publishing a release
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -58,6 +67,7 @@ jobs:
 
       - name: Work out the version
         env:
+          PREVIEW: ${{ inputs.preview }}
           INPUT_TAG: ${{ inputs.tag }}
           SITE_URL_VARIABLE: ${{ vars.WYRD_SITE_URL }}
           CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'wyrd-app' }}
@@ -81,7 +91,7 @@ jobs:
           # A release always matches its tag: a manual run of a tag that already
           # exists builds that tag's commit, not the branch the run started on.
           # (A new tag is created on this commit when the release is published.)
-          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
+          if [ "$GITHUB_EVENT_NAME" != "push" ] && [ "$PREVIEW" != "true" ]; then
             found=0
             git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null || found=$?
             case "$found" in
@@ -173,7 +183,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          flutter build apk --release --build-name="$APP_VERSION" --build-number="$APP_VERSION_CODE" \
+          flutter build apk --release --target-platform=android-arm,android-arm64,android-x64 --build-name="$APP_VERSION" --build-number="$APP_VERSION_CODE" \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=WYRD_AUTH_GOOGLE="$WYRD_AUTH_GOOGLE" \
@@ -186,22 +196,42 @@ jobs:
             --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
             --dart-define=FIREBASE_VAPID_KEY="$FIREBASE_VAPID_KEY"
 
+      - name: Check the universal APK
+        run: |
+          apk=app/build/app/outputs/flutter-apk/app-release.apk
+          # Old release tags predate the packaging check. Use the checker
+          # from the workflow revision even when the source is an older tag.
+          git show "$GITHUB_SHA:tool/check_android_abis.py" > "$RUNNER_TEMP/check_android_abis.py"
+          python3 "$RUNNER_TEMP/check_android_abis.py" "$apk"
+          test "$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "$apk")" -le 24
+          zipalign="$(find "$ANDROID_HOME/build-tools" -name zipalign -type f | sort -V | tail -n 1)"
+          "$zipalign" -c -P 16 4 "$apk"
+
       - name: Check the signature and name the file
         run: |
           apk=app/build/app/outputs/flutter-apk/app-release.apk
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
-          "$apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/signer.txt"
+          "$apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/signer.txt"
           if grep -q 'CN=Android Debug' "$RUNNER_TEMP/signer.txt"; then
             echo "::error title=Debug-signed APK::The APK is signed with the debug key. Check the Android signing secrets."
             exit 1
           fi
-          cert_sha256="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/signer.txt")"
+          cert_sha256="$(sed -nE 's/^.*certificate SHA-256 digest: ([[:xdigit:]]{64})[[:space:]]*$/\1/p' "$RUNNER_TEMP/signer.txt" | head -n 1)"
+          test -n "$cert_sha256"
           echo "CERT_SHA256=$cert_sha256" >> "$GITHUB_ENV"
           mkdir -p dist
           cp "$apk" "dist/wyrd-$APP_VERSION.apk"
           (cd dist && sha256sum "wyrd-$APP_VERSION.apk" > "wyrd-$APP_VERSION.apk.sha256")
 
+      - uses: actions/upload-artifact@v4
+        if: inputs.preview
+        with:
+          name: wyrd-universal-apk
+          path: dist/*
+          if-no-files-found: error
+
       - name: Write the release notes
+        if: ${{ !inputs.preview }}
         run: |
           repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
@@ -218,6 +248,7 @@ jobs:
           EOF
 
       - name: Publish the GitHub Release
+        if: ${{ !inputs.preview }}
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
@@ -231,3 +262,57 @@ jobs:
             dist/wyrd-${{ env.APP_VERSION }}.apk.sha256
           fail_on_unmatched_files: true
           overwrite_files: true
+
+  install:
+    name: Install signed preview
+    if: inputs.preview
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wyrd-universal-apk
+          path: dist
+      - name: Install and launch the signed APK on stock Android
+        timeout-minutes: 14
+        env:
+          GH_REPO: ${{ github.repository }}
+          UPGRADE_FROM: ${{ inputs.upgrade_from }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="system-images;android-30;default;x86_64"
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$sdk/sdkmanager" --install "platform-tools" "emulator" "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb version
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd="$ANDROID_AVD_HOME/wyrd-install.avd"
+          "$sdk/avdmanager" create avd -n wyrd-install -k "$image" --device pixel_2 --path "$avd" --force
+          test -s "$avd/config.ini"
+          # Both SDK tools must use the same absolute AVD directory on the runner.
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$avd" > "$ANDROID_AVD_HOME/wyrd-install.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx wyrd-install
+          adb start-server
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd wyrd-install -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'code=$?; if [ "$code" -ne 0 ]; then tail -60 "$RUNNER_TEMP/emulator.log"; fi; adb emu kill >/dev/null 2>&1 || true' EXIT
+          # The loop reads the emulator property in its own shell.
+          # shellcheck disable=SC2016
+          timeout 360 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          adb install dist/*.apk
+          if [ -n "$UPGRADE_FROM" ]; then
+            [[ "$UPGRADE_FROM" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            gh release download "$UPGRADE_FROM" --pattern "wyrd-${UPGRADE_FROM#v}.apk" --dir "$RUNNER_TEMP"
+            adb uninstall app.wyrd
+            adb install "$RUNNER_TEMP/wyrd-${UPGRADE_FROM#v}.apk"
+            adb install -r dist/*.apk
+          fi
+          adb shell am start -W -n app.wyrd/.MainActivity | tee "$RUNNER_TEMP/launch.txt"
+          grep -q 'Status: ok' "$RUNNER_TEMP/launch.txt"
+          sleep 3
+          adb shell pidof app.wyrd

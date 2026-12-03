@@ -71,13 +71,9 @@ Vitality `#3FCB8E` → `#178457`) so ranks and deltas stay readable on parchment
 - Sealing a deed pops the seal and throws a ring of ember sparks, with a light haptic tick.
 - The reward burst blooms as the total counts up; banners follow in sequence.
 
-**Atmosphere:** the backdrop adds a second, low glow and a still scatter of embers (parchment
-flecks in light), painted once into its own layer. *Reduce visual effects* turns it off. Phones
-get a floating, rounded navigation bar; quest cards carry a ribbon in their attribute colour
-along the start edge.
-
-The budget is unchanged: gradients, opacity and transforms only; no blurs; every animation runs
-once or on demand.
+The backdrop uses cropped marginal drawings above and below the content. They drift slowly on
+separate composited layers. Reduce motion holds the drawings still, and Reduce visual effects
+hides them. House crests and the personal sigil stay on the character sheet in either mode.
 
 ## 2. Colour tokens
 

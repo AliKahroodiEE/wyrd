@@ -12,14 +12,12 @@ class CharacterProfileBanner extends StatelessWidget {
     super.key,
     required this.house,
     required this.emblem,
-    required this.toolbar,
     required this.identity,
     required this.progress,
   });
 
   final HogwartsHouse? house;
   final Widget emblem;
-  final Widget toolbar;
   final Widget identity;
   final Widget progress;
 
@@ -69,7 +67,7 @@ class CharacterProfileBanner extends StatelessWidget {
           gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
-            colors: [Color.lerp(material, trim, .14)!, material],
+            colors: [Color.lerp(material, trim, .085)!, material],
           ),
         ),
         child: CustomPaint(
@@ -87,52 +85,9 @@ class CharacterProfileBanner extends StatelessWidget {
         ),
       ),
     );
-    final frame = ThemeDesign.of(palette.preset).frame(BorderSide(color: trim.withValues(alpha: .72)));
-    return ClipPath(
-      clipper: ShapeBorderClipper(shape: frame, textDirection: Directionality.of(context)),
-      child: ColoredBox(
-        color: palette.canvas,
-        child: Stack(
-          children: [
-            if (house != null) Positioned.fill(child: HogwartsRoom(house: house)),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, palette.canvas.withValues(alpha: .06), palette.canvas],
-                    stops: const [0, .52, 1],
-                  ),
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: ThemeEngraving(preset: palette.preset, color: trim.withValues(alpha: .56)),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.md, AppSpace.sm, AppSpace.md, AppSpace.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  toolbar,
-                  SizedBox(height: house == null ? AppSpace.sm : 121),
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: SizedBox(width: double.infinity, child: plaque),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: plaque),
     );
   }
 }
@@ -202,7 +157,7 @@ class _PlaquePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final line = Paint()..color = trim.withValues(alpha: .11);
+    final line = Paint()..color = trim.withValues(alpha: .055);
     switch (house) {
       case null:
         ThemeEngraving(preset: null, color: trim.withValues(alpha: .38)).paint(canvas, size);
