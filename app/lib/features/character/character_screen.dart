@@ -72,15 +72,27 @@ class _CharacterLayout extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpace.sm),
               ],
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .46),
-                child: Text(
-                  house?.label(context.l10n) ?? context.l10n.navCharacter,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.metal),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, space) => Row(
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: space.maxWidth * .87),
+                        child: Text(
+                          house?.label(context.l10n) ?? context.l10n.navCharacter,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.metal),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(start: AppSpace.md),
+                          child: Divider(color: context.palette.metal.withValues(alpha: .30)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: AppSpace.md),
-              Expanded(child: Divider(color: context.palette.metal.withValues(alpha: .30))),
               if (widthClass == WidthClass.compact) ...[
                 const SizedBox(width: AppSpace.sm),
                 TextButton(

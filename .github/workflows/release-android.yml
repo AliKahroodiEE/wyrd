@@ -199,7 +199,10 @@ jobs:
       - name: Check the universal APK
         run: |
           apk=app/build/app/outputs/flutter-apk/app-release.apk
-          python3 tool/check_android_abis.py "$apk"
+          # Old release tags predate the packaging check. Use the checker
+          # from the workflow revision even when the source is an older tag.
+          git show "$GITHUB_SHA:tool/check_android_abis.py" > "$RUNNER_TEMP/check_android_abis.py"
+          python3 "$RUNNER_TEMP/check_android_abis.py" "$apk"
           test "$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "$apk")" -le 24
           zipalign="$(find "$ANDROID_HOME/build-tools" -name zipalign -type f | sort -V | tail -n 1)"
           "$zipalign" -c -P 16 4 "$apk"
@@ -220,6 +223,13 @@ jobs:
           cp "$apk" "dist/wyrd-$APP_VERSION.apk"
           (cd dist && sha256sum "wyrd-$APP_VERSION.apk" > "wyrd-$APP_VERSION.apk.sha256")
 
+      - uses: actions/upload-artifact@v4
+        if: inputs.preview
+        with:
+          name: wyrd-universal-apk
+          path: dist/*
+          if-no-files-found: error
+
       - name: Install and launch the signed APK on Android 12
         timeout-minutes: 14
         env:
@@ -228,11 +238,11 @@ jobs:
         run: |
           image="system-images;android-31;google_apis;x86_64"
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          "$sdk/sdkmanager" "emulator" "$image" > /dev/null
+          "$sdk/sdkmanager" --install "$image"
           echo no | "$sdk/avdmanager" create avd -n wyrd-install -k "$image" --force
           sudo setfacl -m "u:$USER:rw" /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -avd wyrd-install -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
+          trap 'code=$?; if [ "$code" -ne 0 ]; then tail -60 "$RUNNER_TEMP/emulator.log"; fi; adb emu kill >/dev/null 2>&1 || true' EXIT
           # The loop reads the emulator property in its own shell.
           # shellcheck disable=SC2016
           timeout 360 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
@@ -248,13 +258,6 @@ jobs:
           grep -q 'Status: ok' "$RUNNER_TEMP/launch.txt"
           sleep 3
           adb shell pidof app.wyrd
-
-      - uses: actions/upload-artifact@v4
-        if: inputs.preview
-        with:
-          name: wyrd-universal-apk
-          path: dist/*
-          if-no-files-found: error
 
       - name: Write the release notes
         if: ${{ !inputs.preview }}
