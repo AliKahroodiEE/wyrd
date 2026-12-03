@@ -288,9 +288,18 @@ jobs:
           "$sdk/sdkmanager" --install "platform-tools" "emulator" "$image"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb version
-          echo no | "$sdk/avdmanager" create avd -n wyrd-install -k "$image" --force
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avd="$ANDROID_AVD_HOME/wyrd-install.avd"
+          "$sdk/avdmanager" create avd -n wyrd-install -k "$image" --device pixel_2 --path "$avd" --force
+          test -s "$avd/config.ini"
+          # Both SDK tools must use the same absolute AVD directory on the runner.
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-30\n' "$avd" > "$ANDROID_AVD_HOME/wyrd-install.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx wyrd-install
+          adb start-server
           sudo setfacl -m "u:$USER:rw" /dev/kvm
-          "$ANDROID_HOME/emulator/emulator" -avd wyrd-install -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd wyrd-install -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'code=$?; if [ "$code" -ne 0 ]; then tail -60 "$RUNNER_TEMP/emulator.log"; fi; adb emu kill >/dev/null 2>&1 || true' EXIT
           # The loop reads the emulator property in its own shell.
           # shellcheck disable=SC2016
