@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../../design/components/hogwarts_artwork.dart';
 import '../../design/theme.dart';
 import '../../design/components/theme_artwork.dart';
 import '../../design/theme_style.dart';
@@ -178,12 +179,7 @@ class _PresetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = context.palette;
-    final label = switch (preset) {
-      ThemePreset.gryffindor => l10n.themeGryffindor,
-      ThemePreset.slytherin => l10n.themeSlytherin,
-      ThemePreset.ravenclaw => l10n.themeRavenclaw,
-      ThemePreset.hufflepuff => l10n.themeHufflepuff,
-    };
+    final label = HogwartsHouse.forPreset(preset)!.label(l10n);
     return Semantics(
       selected: selected,
       button: true,
@@ -207,7 +203,10 @@ class _PresetCard extends StatelessWidget {
                     children: [
                       for (final base in [Palette.light, Palette.dark])
                         Expanded(
-                          child: _PaletteSample(palette: base.styled(preset.style), preset: preset),
+                          child: _PaletteSample(
+                            palette: base.styled(preset.style, preset: preset),
+                            preset: preset,
+                          ),
                         ),
                     ],
                   ),

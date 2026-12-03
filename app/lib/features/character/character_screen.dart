@@ -16,7 +16,6 @@ import '../../design/components/states.dart';
 import '../../design/sigils.dart';
 import '../../design/theme_design.dart';
 import '../../design/tokens.dart';
-import '../settings/theme_picker.dart';
 import '../../l10n/content.dart';
 import '../quests/quest_tile.dart';
 import '../rewards/reward_view.dart';
@@ -60,7 +59,46 @@ class _CharacterLayout extends StatelessWidget {
     var order = 0;
     Widget reveal(Widget w) => Reveal(index: order++, child: w);
     final house = HogwartsHouse.forPreset(context.palette.preset);
-    final hero = reveal(_Hero(state: state, house: house));
+    final hero = reveal(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (house != null) ...[
+                Tooltip(
+                  message: portraitLabel(context.l10n, state.profile.portrait),
+                  child: PortraitSigil(state.profile.portrait, size: 18),
+                ),
+                const SizedBox(width: AppSpace.sm),
+              ],
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .46),
+                child: Text(
+                  house?.label(context.l10n) ?? context.l10n.navCharacter,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.metal),
+                ),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(child: Divider(color: context.palette.metal.withValues(alpha: .30))),
+              if (widthClass == WidthClass.compact) ...[
+                const SizedBox(width: AppSpace.sm),
+                TextButton(
+                  onPressed: () => context.push('/settings'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.palette.inkSoft,
+                    minimumSize: const Size(48, 48),
+                  ),
+                  child: Text(context.l10n.navSettings),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: AppSpace.sm),
+          _Hero(state: state, house: house),
+        ],
+      ),
+    );
     final returning = state.showReturn(dayKey(DateTime.now())) ? reveal(const _ReturnCard()) : null;
     final today = reveal(_TodayPanel(house: house));
     final status = reveal(Panel(child: _CharacterStatus(state: state)));
@@ -158,15 +196,6 @@ class _Hero extends ConsumerWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
-    final actions = [
-      const ThemeMenuButton(),
-      IconButton(
-        tooltip: l10n.navSettings,
-        visualDensity: VisualDensity.compact,
-        onPressed: () => context.push('/settings'),
-        icon: const Icon(Icons.settings_outlined, size: 20),
-      ),
-    ];
     final identity = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -220,8 +249,6 @@ class _Hero extends ConsumerWidget {
       ],
     );
     final selectedHouse = house;
-    final toolbarShape = ThemeDesign.of(palette.preset)
-        .frame(BorderSide(color: palette.metal.withValues(alpha: .68)), scale: .64);
     return CharacterProfileBanner(
       house: selectedHouse,
       emblem: selectedHouse == null
@@ -232,33 +259,6 @@ class _Hero extends ConsumerWidget {
               child: Center(child: PortraitSigil(p.portrait, size: 26)),
             )
           : HogwartsCrest(house: selectedHouse, height: 60),
-      toolbar: Row(
-        children: [
-          if (selectedHouse != null)
-            Tooltip(
-              message: portraitLabel(l10n, p.portrait),
-              child: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: palette.sunken,
-                  border: Border.all(color: palette.hairline),
-                ),
-                child: CustomPaint(
-                  painter: SealEngraving(palette.metal.withValues(alpha: .64)),
-                  child: Center(child: PortraitSigil(p.portrait, size: 19)),
-                ),
-              ),
-            ),
-          const Spacer(),
-          Material(
-            color: palette.sunken,
-            shape: toolbarShape,
-            child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-          ),
-        ],
-      ),
       identity: identity,
       progress: progress,
     );
@@ -286,12 +286,13 @@ class _CharacterStatus extends ConsumerWidget {
       children: [
         LayoutBuilder(
           builder: (context, c) {
+            final stacked = c.maxWidth < 240 * MediaQuery.textScalerOf(context).scale(1);
             final tiles = [
               Tooltip(
                 message: conditionHelp,
                 triggerMode: TooltipTriggerMode.tap,
                 child: StatTile(
-                  vertical: true,
+                  vertical: !stacked,
                   icon: Icons.favorite_rounded,
                   color: conditionColor,
                   value: '$conditionText · ${f.number(state.condition)}',
@@ -299,22 +300,23 @@ class _CharacterStatus extends ConsumerWidget {
                 ),
               ),
               StatTile(
-                vertical: true,
+                vertical: !stacked,
                 icon: Icons.local_fire_department_rounded,
                 color: context.palette.flame,
                 value: l10n.weeksKept(w.currentStreak, f.number(w.currentStreak)),
                 label: l10n.bestRecord(f.number(w.bestStreak)),
               ),
               StatTile(
-                vertical: true,
+                vertical: !stacked,
                 icon: Icons.link_rounded,
                 color: context.palette.gold,
                 value: l10n.chainDays(state.chain.current, f.number(state.chain.current)),
                 label: l10n.bestRecord(f.number(state.chain.best)),
               ),
             ];
-            if (c.maxWidth < 300) {
+            if (stacked) {
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final t in tiles)
                     Padding(

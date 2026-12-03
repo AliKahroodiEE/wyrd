@@ -102,15 +102,18 @@ void main() {
     }
   });
 
-  testWidgets('the quick theme menu switches the theme from the character sheet', (tester) async {
+  testWidgets('phone Settings opens outside the banner and changes appearance', (tester) async {
     final db = await tester.runAsync(() => _seeded(const Locale('en'), theme: ThemePreference.dark));
     await _pump(tester, db!);
     Brightness brightness() => Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
     expect(brightness(), Brightness.dark);
-    await tester.tap(find.byTooltip('Theme'));
-    // One frame to start the menu's entrance, then let it finish.
+    final banner = find.byType(CharacterProfileBanner);
+    expect(find.descendant(of: banner, matching: find.byType(IconButton)), findsNothing);
+    expect(find.descendant(of: banner, matching: find.text('Settings')), findsNothing);
+    await tester.tap(find.text('Settings'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(find.text('Light').last);
     await tester.tap(find.text('Light').last);
     for (var i = 0; i < 8; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -184,11 +187,8 @@ void main() {
       expect(find.text('Study electronics 90m'), findsOneWidget);
       if (house != null) {
         expect(tester.widget<HogwartsCrest>(symbol).house, house);
-        expect(tester.widget<HogwartsRoom>(find.byType(HogwartsRoom)).house, house);
         await tester.runAsync(() async {
-          for (final asset in [house.roomAsset, house.crestAsset]) {
-            expect((await rootBundle.load(asset)).lengthInBytes, greaterThan(1000));
-          }
+          expect((await rootBundle.load(house.crestAsset)).lengthInBytes, greaterThan(1000));
         });
       }
 

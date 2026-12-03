@@ -43,7 +43,7 @@ class QuestTile extends ConsumerWidget {
         q.category ??
         HeuristicEvaluator.evaluate(HeuristicInput(title: q.title, notes: q.notes, tier: q.tier)).category;
     final p = context.palette;
-    final parchment = house == HogwartsHouse.hufflepuff;
+    final parchment = house == HogwartsHouse.hufflepuff && !p.isDark;
     final color = (parchment ? Palette.light : p).category(category);
     final ink = parchment ? const Color(0xFF382614) : p.ink;
     final subdued = parchment ? const Color(0xFF5A492D) : (house == null ? p.inkMuted : p.inkSoft);
@@ -60,7 +60,7 @@ class QuestTile extends ConsumerWidget {
         ? p.sunken.withValues(alpha: p.isDark ? 0.5 : 0.6)
         : (p.isDark ? p.surfaceHigh.withValues(alpha: 0.55) : p.surfaceTop);
     final fill = switch (house) {
-      HogwartsHouse.hufflepuff => done ? const Color(0xFFE2D6A8) : const Color(0xFFF2DAA3),
+      HogwartsHouse.hufflepuff when parchment => done ? const Color(0xFFE2D6A8) : const Color(0xFFF2DAA3),
       final HogwartsHouse selected => Color.lerp(
         p.isDark ? selected.darkMaterial : selected.lightMaterial,
         p.sunken,
@@ -79,7 +79,7 @@ class QuestTile extends ConsumerWidget {
             ? .5
             : house == null
             ? 1
-            : .64,
+            : .32,
       ),
     );
     final frame = switch (house) {

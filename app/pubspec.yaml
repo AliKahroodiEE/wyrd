@@ -48,7 +48,10 @@ flutter:
   generate: true
 
   assets:
-    - assets/themes/hogwarts/
+    - assets/themes/hogwarts/gryffindor-crest.webp
+    - assets/themes/hogwarts/slytherin-crest.webp
+    - assets/themes/hogwarts/ravenclaw-crest.webp
+    - assets/themes/hogwarts/hufflepuff-crest.webp
 
   fonts:
     - family: Inter
