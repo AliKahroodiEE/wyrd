@@ -19,14 +19,19 @@ class QuestsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final inset = WidthClass.of(MediaQuery.sizeOf(context).width).pageInset;
     return DefaultTabController(
       length: 5,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
+          toolbarHeight: 76,
+          titleSpacing: inset,
+          titleTextStyle: Theme.of(context).textTheme.headlineMedium,
           title: Text(l10n.questsTitle),
           bottom: TabBar(
             isScrollable: true,
+            padding: EdgeInsetsDirectional.only(start: inset),
             tabs: [
               Tab(text: l10n.tabToday),
               Tab(text: l10n.tabUpcoming),
@@ -91,13 +96,18 @@ class _QuestList extends ConsumerWidget {
               ),
             )
           : Align(
-              alignment: AlignmentDirectional.topCenter,
+              alignment: AlignmentDirectional.topStart,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 820),
                 // Items cascade in when the list first appears, not on scroll.
                 child: RevealScope(
                   child: ListView.separated(
-                    padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.lg, AppSpace.md, AppSpace.lg, 104),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      WidthClass.of(MediaQuery.sizeOf(context).width).pageInset,
+                      AppSpace.lg,
+                      AppSpace.lg,
+                      104,
+                    ),
                     itemCount: list.length,
                     separatorBuilder: (_, _) => const SizedBox(height: AppSpace.sm),
                     itemBuilder: (_, i) => Reveal(
@@ -129,11 +139,16 @@ class _CompletedList extends ConsumerWidget {
             final done = records.where((r) => !r.undone).toList();
             if (done.isEmpty) return Center(child: EmptyState(message: l10n.questsEmptyCompleted));
             return Align(
-              alignment: AlignmentDirectional.topCenter,
+              alignment: AlignmentDirectional.topStart,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 820),
                 child: ListView.separated(
-                  padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.lg, AppSpace.md, AppSpace.lg, 96),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    WidthClass.of(MediaQuery.sizeOf(context).width).pageInset,
+                    AppSpace.lg,
+                    AppSpace.lg,
+                    96,
+                  ),
                   itemCount: done.length,
                   separatorBuilder: (_, _) => const Divider(),
                   itemBuilder: (_, i) {

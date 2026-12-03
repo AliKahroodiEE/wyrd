@@ -19,6 +19,7 @@ class GuildsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final inset = WidthClass.of(MediaQuery.sizeOf(context).width).pageInset;
     final text = Theme.of(context).textTheme;
     final user = ref.watch(currentUserProvider).value;
     final api = ref.watch(guildApiProvider);
@@ -46,13 +47,18 @@ class GuildsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(l10n.guildsTitle)),
+      appBar: AppBar(
+        toolbarHeight: 76,
+        titleSpacing: inset,
+        titleTextStyle: Theme.of(context).textTheme.headlineMedium,
+        title: Text(l10n.guildsTitle),
+      ),
       body: Align(
-        alignment: AlignmentDirectional.topCenter,
+        alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: ListView(
-            padding: const EdgeInsetsDirectional.all(AppSpace.lg),
+            padding: EdgeInsetsDirectional.fromSTEB(inset, AppSpace.lg, AppSpace.lg, AppSpace.xl),
             children: [
               if (!BackendConfig.isConfigured)
                 gate(l10n.guildsBackendMissing)

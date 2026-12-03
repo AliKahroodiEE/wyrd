@@ -11,7 +11,6 @@ import '../../design/components/hogwarts_artwork.dart';
 import '../../design/components/motion.dart';
 import '../../design/components/seal.dart';
 import '../../design/tokens.dart';
-import '../../design/theme_design.dart';
 import '../../l10n/content.dart';
 import 'complete_flow.dart';
 import 'quest_timer.dart';
@@ -56,41 +55,11 @@ class QuestTile extends ConsumerWidget {
       if (view.subtasksTotal > 0) l10n.objectiveProgress(f.number(view.subtasksDone), f.number(view.subtasksTotal)),
     ];
 
-    final defaultFill = done
-        ? p.sunken.withValues(alpha: p.isDark ? 0.5 : 0.6)
-        : (p.isDark ? p.surfaceHigh.withValues(alpha: 0.55) : p.surfaceTop);
-    final fill = switch (house) {
-      HogwartsHouse.hufflepuff when parchment => done ? const Color(0xFFE2D6A8) : const Color(0xFFF2DAA3),
-      final HogwartsHouse selected => Color.lerp(
-        p.isDark ? selected.darkMaterial : selected.lightMaterial,
-        p.sunken,
-        done ? .56 : .19,
-      )!,
-      null => defaultFill,
-    };
-    final trim = house == null
-        ? p.hairline
-        : p.isDark && !parchment
-        ? house!.lightTrim
-        : house!.darkTrim;
-    final edge = BorderSide(
-      color: trim.withValues(
-        alpha: done
-            ? .5
-            : house == null
-            ? 1
-            : .32,
-      ),
+    final fill = Color.lerp(p.surface, p.canvas, done ? .50 : .22)!;
+    final frame = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+      side: BorderSide(color: p.ink.withValues(alpha: .09)),
     );
-    final frame = switch (house) {
-      HogwartsHouse.gryffindor => RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: edge),
-      HogwartsHouse.slytherin => const RoundedRectangleBorder().copyWith(side: edge),
-      HogwartsHouse.ravenclaw || HogwartsHouse.hufflepuff => RoundedRectangleBorder(
-        borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(3), end: Radius.circular(10)),
-        side: edge,
-      ),
-      null => ThemeDesign.of(p.preset).frame(edge, scale: .58),
-    };
     return Pressable(
       child: Material(
         color: fill,
@@ -100,17 +69,6 @@ class QuestTile extends ConsumerWidget {
           onTap: () => context.push('/quest/${q.id}'),
           child: Stack(
             children: [
-              if (house == HogwartsHouse.gryffindor || house == HogwartsHouse.slytherin)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: _HouseQuestRule(
-                        trim.withValues(alpha: .44),
-                        stitched: house == HogwartsHouse.gryffindor,
-                      ),
-                    ),
-                  ),
-                ),
               // A ribbon in the quest's colour along the start edge, like a bookmark.
               PositionedDirectional(
                 start: 0,
@@ -235,32 +193,4 @@ class QuestTile extends ConsumerWidget {
       Recurrence.weekly => l10n.recurrenceWeekly,
     };
   }
-}
-
-class _HouseQuestRule extends CustomPainter {
-  const _HouseQuestRule(this.color, {required this.stitched});
-
-  final Color color;
-  final bool stitched;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ink = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke;
-    final rect = (Offset.zero & size).deflate(3);
-    if (!stitched) {
-      canvas.drawLine(rect.topLeft, rect.topRight, ink);
-      canvas.drawLine(rect.bottomLeft, rect.bottomRight, ink);
-      return;
-    }
-    for (final y in [rect.top, rect.bottom]) {
-      for (var x = 6.0; x + 3 < rect.right - 3; x += 7) {
-        canvas.drawLine(Offset(x, y), Offset(x + 3, y), ink);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_HouseQuestRule oldDelegate) => oldDelegate.color != color || oldDelegate.stitched != stitched;
 }

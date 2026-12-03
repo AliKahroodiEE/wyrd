@@ -9,7 +9,6 @@ import '../../data/models.dart';
 import '../../data/repositories/character_repository.dart';
 import '../../design/components/game.dart';
 import '../../design/components/hogwarts_artwork.dart';
-import '../../design/components/motion.dart';
 import '../../design/components/panel.dart';
 import '../../design/components/progress.dart';
 import '../../design/components/states.dart';
@@ -55,135 +54,110 @@ class _CharacterLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final widthClass = WidthClass.of(MediaQuery.sizeOf(context).width);
-    // Panels ease in once, in reading order.
-    var order = 0;
-    Widget reveal(Widget w) => Reveal(index: order++, child: w);
     final house = HogwartsHouse.forPreset(context.palette.preset);
-    final hero = reveal(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              if (house != null) ...[
-                Tooltip(
-                  message: portraitLabel(context.l10n, state.profile.portrait),
-                  child: PortraitSigil(state.profile.portrait, size: 18),
-                ),
-                const SizedBox(width: AppSpace.sm),
-              ],
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, space) => Row(
-                    children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: space.maxWidth * .87),
-                        child: Text(
-                          house?.label(context.l10n) ?? context.l10n.navCharacter,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.palette.metal),
-                        ),
-                      ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(start: AppSpace.md),
-                          child: Divider(color: context.palette.metal.withValues(alpha: .30)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    final compact = widthClass == WidthClass.compact;
+    final side = widthClass.pageInset;
+    final stacked = MediaQuery.sizeOf(context).width < 840;
+    final gap = compact ? 16.0 : 24.0;
+    final profile = _Hero(state: state, house: house);
+    final today = _TodayPanel(house: house);
+    final status = Panel(child: _CharacterStatus(state: state));
+    final attributes = _AttributesPanel(state: state);
+    final growth = _GrowthPanel(state: state);
+    final achievements = _AchievementsPanel(state: state);
+    final showReturn = state.showReturn(dayKey(DateTime.now()));
+    Widget column(List<Widget> children) =>
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: children);
+    return SingleChildScrollView(
+      padding: EdgeInsetsDirectional.fromSTEB(side, compact ? 20 : 36, side, compact ? 88 : 48),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1140),
+          child: column([
+            _JournalHeader(state: state, house: house),
+            if (stacked) ...[
+              profile,
+              if (showReturn) const _ReturnCard(),
+              today,
+              status,
+              attributes,
+              growth,
+              achievements,
+            ] else ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 6, child: column([profile, if (showReturn) const _ReturnCard(), status, attributes])),
+                  SizedBox(width: gap),
+                  Expanded(flex: 5, child: today),
+                ],
               ),
-              if (widthClass == WidthClass.compact) ...[
-                const SizedBox(width: AppSpace.sm),
-                TextButton(
-                  onPressed: () => context.push('/settings'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: context.palette.inkSoft,
-                    minimumSize: const Size(48, 48),
-                  ),
-                  child: Text(context.l10n.navSettings),
-                ),
-              ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 6, child: growth),
+                  SizedBox(width: gap),
+                  Expanded(flex: 5, child: achievements),
+                ],
+              ),
             ],
-          ),
-          const SizedBox(height: AppSpace.sm),
-          _Hero(state: state, house: house),
-        ],
+          ]),
+        ),
       ),
     );
-    final returning = state.showReturn(dayKey(DateTime.now())) ? reveal(const _ReturnCard()) : null;
-    final today = reveal(_TodayPanel(house: house));
-    final status = reveal(Panel(child: _CharacterStatus(state: state)));
-    final attributes = reveal(_AttributesPanel(state: state));
-    final growth = reveal(_GrowthPanel(state: state));
-    final achievements = reveal(_AchievementsPanel(state: state));
-    const gap = SizedBox(height: AppSpace.lg, width: AppSpace.lg);
+  }
+}
 
-    Widget column(List<Widget?> children) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+/// The section title and a localized dateline belong to the page, outside the profile.
+class _JournalHeader extends ConsumerWidget {
+  const _JournalHeader({required this.state, required this.house});
+  final CharacterState state;
+  final HogwartsHouse? house;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.palette;
+    final type = Theme.of(context).textTheme;
+    final date = DateTime.now();
+    final fmt = ref.fmt(context);
+    final selectedHouse = house;
+    final compact = WidthClass.of(MediaQuery.sizeOf(context).width) == WidthClass.compact;
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        for (final c in children.whereType<Widget>()) ...[c, gap],
-      ],
-    );
-
-    final side = widthClass == WidthClass.compact ? AppSpace.lg : AppSpace.xl;
-    final padding = EdgeInsetsDirectional.fromSTEB(
-      side,
-      AppSpace.lg,
-      side,
-      widthClass == WidthClass.compact ? 96 : AppSpace.lg,
-    );
-
-    if (widthClass == WidthClass.compact) {
-      return ListView(
-        padding: padding,
-        children: [
-          column([
-            hero,
-            if (house == null) status,
-            returning,
-            today,
-            if (house != null) status,
-            attributes,
-            growth,
-            achievements,
-          ]),
-        ],
-      );
-    }
-    if (widthClass == WidthClass.medium) {
-      return SingleChildScrollView(
-        padding: padding,
-        child: Column(
+        Text(
+          '${fmt.weekdayLong(date)} · ${fmt.dayMonth(date)}',
+          style: type.labelLarge?.copyWith(color: palette.inkSoft),
+        ),
+        const SizedBox(height: 5),
+        Wrap(
+          direction: compact ? Axis.vertical : Axis.horizontal,
+          spacing: compact ? 4 : 18,
+          runSpacing: 4,
+          crossAxisAlignment: compact ? WrapCrossAlignment.start : WrapCrossAlignment.center,
           children: [
-            hero,
-            gap,
-            if (house == null) ...[status, gap],
-            if (returning != null) ...[returning, gap],
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: column([attributes, achievements])),
-                gap,
-                Expanded(child: column([today, if (house != null) status, growth])),
-              ],
-            ),
+            Semantics(header: true, child: Text(context.l10n.navCharacter, style: type.headlineMedium)),
+            if (selectedHouse != null)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Tooltip(
+                    message: portraitLabel(context.l10n, state.profile.portrait),
+                    child: PortraitSigil(state.profile.portrait, size: 16),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(selectedHouse.label(context.l10n), style: type.labelLarge?.copyWith(color: palette.metal)),
+                ],
+              ),
           ],
         ),
-      );
-    }
-    return SingleChildScrollView(
-      padding: padding,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(flex: 6, child: column([hero, status, attributes])),
-          gap,
-          Expanded(flex: 5, child: column([returning, today, achievements])),
-          gap,
-          Expanded(flex: 4, child: column([growth])),
-        ],
-      ),
+      ],
+    );
+    return Padding(
+      padding: EdgeInsetsDirectional.only(top: compact ? 8 : 0, bottom: compact ? 28 : 4),
+      child: heading,
     );
   }
 }
@@ -204,30 +178,26 @@ class _Hero extends ConsumerWidget {
     final palette = context.palette;
     final name = UserText(
       p.characterName.isEmpty ? l10n.appName : p.characterName,
-      style: text.headlineSmall,
+      style: text.headlineSmall?.copyWith(fontSize: 28, height: 1.12),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
     final identity = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(l10n.characterLevel(f.number(level.step)), style: text.labelLarge?.copyWith(color: palette.metal)),
+        const SizedBox(height: 3),
         name,
-        const SizedBox(height: AppSpace.xs),
-        Wrap(
-          spacing: AppSpace.xs + 2,
-          runSpacing: AppSpace.xs + 2,
-          children: [
-            LevelSeal(level: f.number(level.step), caption: l10n.levelLabel),
-            if (p.equippedTitle != null)
-              Pill(l10n.titleName(p.equippedTitle!), color: palette.gold, icon: Icons.workspace_premium),
-            if (state.characterClass != null)
-              Pill(
-                l10n.className(state.characterClass!),
-                color: house == null ? palette.arcane : palette.inkSoft,
-                icon: Icons.shield_moon,
-              ),
-          ],
-        ),
+        if (p.equippedTitle != null || state.characterClass != null) ...[
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            [
+              if (p.equippedTitle != null) l10n.titleName(p.equippedTitle!),
+              if (state.characterClass != null) l10n.className(state.characterClass!),
+            ].join('  ·  '),
+            style: text.bodyMedium?.copyWith(color: palette.inkSoft),
+          ),
+        ],
         if (state.characterClass == null) ...[
           const SizedBox(height: AppSpace.xs),
           Text(

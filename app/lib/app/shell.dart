@@ -4,11 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design/components/background.dart';
-import '../design/components/theme_artwork.dart';
 import '../design/components/game.dart';
 import '../design/tokens.dart';
 import '../design/theme_design.dart';
-import '../features/settings/theme_picker.dart';
 import 'providers.dart';
 
 class _Destination {
@@ -52,16 +50,31 @@ class AdaptiveShell extends ConsumerWidget {
       const SingleActivator(LogicalKeyboardKey.comma, control: true): () => context.push('/settings'),
     };
 
+    final content = AppBackground(
+      masthead: widthClass == WidthClass.compact && shell.currentIndex == 0,
+      reducedEffects: ref.watch(profileProvider.select((p) => p.value?.reducedEffects ?? false)),
+      child: shell,
+    );
     final Widget body;
     switch (widthClass) {
       case WidthClass.compact:
         body = Scaffold(
           backgroundColor: Colors.transparent,
-          body: shell,
+          body: content,
           floatingActionButton: shell.currentIndex <= 1
               ? GlowFab(tooltip: l10n.quickAdd, onPressed: () => _newQuest(context))
               : null,
-          bottomNavigationBar: _FloatingNavBar(destinations: destinations, selected: shell.currentIndex, onSelect: _go),
+          bottomNavigationBar: _PhoneNavBar(
+            destinations: [...destinations, _Destination(Icons.tune_rounded, Icons.tune_rounded, l10n.navSettings)],
+            selected: shell.currentIndex,
+            onSelect: (index) {
+              if (index == destinations.length) {
+                context.push('/settings');
+              } else {
+                _go(index);
+              }
+            },
+          ),
         );
       case WidthClass.medium:
         body = Scaffold(
@@ -84,7 +97,6 @@ class AdaptiveShell extends ConsumerWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const ThemeMenuButton(iconSize: 22),
                           IconButton(
                             tooltip: l10n.navSettings,
                             icon: const Icon(Icons.settings_outlined),
@@ -105,7 +117,7 @@ class AdaptiveShell extends ConsumerWidget {
                 ],
               ),
               const VerticalDivider(width: 1),
-              Expanded(child: shell),
+              Expanded(child: content),
             ],
           ),
         );
@@ -121,27 +133,21 @@ class AdaptiveShell extends ConsumerWidget {
                 onNewQuest: () => _newQuest(context),
               ),
               const VerticalDivider(width: 1),
-              Expanded(child: shell),
+              Expanded(child: content),
             ],
           ),
         );
     }
     return CallbackShortcuts(
       bindings: shortcuts,
-      child: Focus(
-        autofocus: true,
-        child: AppBackground(
-          reducedEffects: ref.watch(profileProvider.select((p) => p.value?.reducedEffects ?? false)),
-          child: body,
-        ),
-      ),
+      child: Focus(autofocus: true, child: body),
     );
   }
 }
 
-/// A framed navigation plate that keeps Material's semantics and focus.
-class _FloatingNavBar extends StatelessWidget {
-  const _FloatingNavBar({required this.destinations, required this.selected, required this.onSelect});
+/// Global phone destinations, including Settings.
+class _PhoneNavBar extends StatelessWidget {
+  const _PhoneNavBar({required this.destinations, required this.selected, required this.onSelect});
 
   final List<_Destination> destinations;
   final int selected;
@@ -150,43 +156,22 @@ class _FloatingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final shape = ThemeDesign.of(p.preset).frame(BorderSide(color: p.metal.withValues(alpha: .66)), scale: .8);
-    return SafeArea(
-      top: false,
-      // Symmetric, so it needs no direction.
-      minimum: const EdgeInsets.symmetric(horizontal: AppSpace.md).copyWith(bottom: AppSpace.md),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          gradient: p.surfaceGradient,
-          shape: shape,
-          shadows: p.isDark
-              ? const [BoxShadow(color: Color(0x8C000000), blurRadius: 28, offset: Offset(0, 12), spreadRadius: -10)]
-              : p.cardShadow,
-        ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(shape: shape, textDirection: Directionality.of(context)),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: ThemeEngraving(preset: p.preset, color: p.metal.withValues(alpha: .48)),
-                  ),
-                ),
-              ),
-              // Keep the indicator and labels inside the trim, including the
-              // corner ornaments and the side engraving on Slytherin.
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: NavigationBar(
-                  selectedIndex: selected,
-                  onDestinationSelected: onSelect,
-                  destinations: [
-                    for (final d in destinations)
-                      NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: d.label),
-                  ],
-                ),
-              ),
+    return Material(
+      color: p.sunken,
+      child: SafeArea(
+        top: false,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: p.metal.withValues(alpha: .24))),
+          ),
+          child: NavigationBar(
+            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+            height: 68,
+            selectedIndex: selected,
+            onDestinationSelected: onSelect,
+            destinations: [
+              for (final d in destinations)
+                NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: d.label),
             ],
           ),
         ),
@@ -195,18 +180,16 @@ class _FloatingNavBar extends StatelessWidget {
   }
 }
 
-/// The wordmark in Cinzel with an ember gradient.
+/// The localized wordmark uses the display typeface.
 class Wordmark extends StatelessWidget {
   const Wordmark({super.key, this.size = 26});
   final double size;
 
   @override
-  Widget build(BuildContext context) => ShaderMask(
-    shaderCallback: (r) => context.palette.actionDiagonal.createShader(r, textDirection: Directionality.of(context)),
-    child: Text(
-      context.l10n.appName,
-      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: size, color: Colors.white),
-    ),
+  Widget build(BuildContext context) => Text(
+    context.l10n.appName,
+    style: Theme.of(context).textTheme.titleLarge
+        ?.copyWith(fontSize: size, color: context.palette.ink, letterSpacing: 1.4),
   );
 }
 
@@ -227,14 +210,13 @@ class _Sidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = context.palette;
-    final preset = p.preset;
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: p.surfaceGradient,
+        color: p.sunken,
         border: BorderDirectional(end: BorderSide(color: p.metal.withValues(alpha: .48))),
       ),
       child: SizedBox(
-        width: 256,
+        width: 224,
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -250,27 +232,7 @@ class _Sidebar extends StatelessWidget {
               const SizedBox(height: AppSpace.lg),
               for (var i = 0; i < destinations.length; i++)
                 _SidebarItem(destination: destinations[i], selected: i == selected, onTap: () => onSelect(i)),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (_, constraints) => constraints.maxHeight < 100
-                      ? const SizedBox.shrink()
-                      : Center(
-                          child: preset == null
-                              ? CustomPaint(
-                                  painter: SealEngraving(p.metal.withValues(alpha: .52)),
-                                  child: SizedBox.square(
-                                    dimension: 90,
-                                    child: Icon(Icons.auto_stories_outlined, color: p.metal, size: 30),
-                                  ),
-                                )
-                              : SizedBox(width: 152, height: 91, child: ThemeArtwork(preset: preset)),
-                        ),
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(AppSpace.lg, 0, AppSpace.lg, AppSpace.md),
-                child: ThemeSegments(),
-              ),
+              const Spacer(),
               const Divider(),
               _SidebarItem(
                 destination: _Destination(Icons.settings_outlined, Icons.settings, l10n.navSettings),

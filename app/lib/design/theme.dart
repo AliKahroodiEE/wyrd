@@ -46,7 +46,6 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
   final design = ThemeDesign.of(p.preset);
   final softShape = design.frame(BorderSide.none, scale: .75);
   final pillShape = design.frame(BorderSide.none, scale: .85);
-  final plateShape = design.frame(BorderSide(color: p.metal.withValues(alpha: .55)), scale: .7);
   final buttonText = text.labelLarge!;
   final overlay = p.isDark
       ? const SystemUiOverlayStyle(
@@ -185,7 +184,7 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       indicatorColor: p.selection,
-      indicatorShape: plateShape,
+      indicatorShape: const StadiumBorder(),
       elevation: 0,
       height: 64,
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -202,7 +201,7 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: p.sunken.withValues(alpha: p.isDark ? 0.85 : 0.6),
       indicatorColor: p.selection,
-      indicatorShape: plateShape,
+      indicatorShape: const StadiumBorder(),
       selectedIconTheme: IconThemeData(color: p.metal),
       unselectedIconTheme: IconThemeData(color: p.inkMuted),
       selectedLabelTextStyle: text.labelMedium!.copyWith(color: p.ink, fontWeight: FontWeight.w700),
@@ -271,9 +270,9 @@ ThemeData buildAppTheme(Locale locale, Palette p) {
       unselectedLabelColor: p.inkMuted,
       labelStyle: text.labelLarge,
       unselectedLabelStyle: text.labelMedium,
-      indicator: BoxDecoration(color: p.selection, borderRadius: AppRadius.pillAll),
+      indicator: UnderlineTabIndicator(borderSide: BorderSide(color: p.metal, width: 2)),
       dividerColor: Colors.transparent,
-      indicatorSize: TabBarIndicatorSize.tab,
+      indicatorSize: TabBarIndicatorSize.label,
       labelPadding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.lg),
       splashBorderRadius: AppRadius.pillAll,
       tabAlignment: TabAlignment.start,
