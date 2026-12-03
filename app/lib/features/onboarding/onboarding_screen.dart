@@ -79,14 +79,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final title = _quest.text.trim();
     if (title.isEmpty || title.length > QuestLimits.titleMax || _busy) return;
     setState(() => _busy = true);
-    final now = DateTime.now();
-    final quest = await ref
-        .read(questRepositoryProvider)
-        .create(QuestDraft(title: title, dueAt: DateTime(now.year, now.month, now.day)));
-    if (completeNow && mounted) await completeQuest(context, ref, quest);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    _next();
+    try {
+      final now = DateTime.now();
+      final draft = QuestDraft(title: title, dueAt: DateTime(now.year, now.month, now.day));
+      if (completeNow) {
+        final outcome = await completeNewQuest(context, ref, draft);
+        if (outcome == null) return;
+      } else {
+        await ref.read(questRepositoryProvider).create(draft);
+      }
+      if (mounted) _next();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _finish() async {

@@ -13,6 +13,7 @@ void main() {
   setUp(() => db = memoryDatabase());
 
   final titleField = find.byType(TextField);
+  final completeNow = find.text("I've done it — seal it now");
   final later = find.widgetWithText(OutlinedButton, "I'll do it later today");
 
   Future<List<QuestRow>> quests(WidgetTester tester) async =>
@@ -31,6 +32,36 @@ void main() {
     await settle(tester);
     expect(find.text("I'll do it later today"), findsOneWidget);
   }
+
+  testWidgets('dismissing effort keeps the draft and retry records only one quest and deed', (tester) async {
+    await reachFirstQuest(tester);
+    await tester.enterText(titleField, 'Study electronics');
+    await tester.pump();
+
+    await tapVisible(tester, completeNow);
+    expect(find.text('Seal this deed'), findsOneWidget);
+    expect(await quests(tester), isEmpty);
+
+    Navigator.of(tester.element(find.text('Seal this deed'))).pop();
+    await settle(tester);
+    expect(find.text('How growth works'), findsNothing);
+    expect(tester.widget<TextField>(titleField).controller!.text, 'Study electronics');
+    expect(await quests(tester), isEmpty);
+    expect(await tester.runAsync(() => db.select(db.completions).get()), isEmpty);
+
+    await tapVisible(tester, completeNow);
+    await tester.enterText(find.widgetWithText(TextField, 'How many minutes did it take?'), '15');
+    await tapVisible(tester, find.text('Seal'));
+    expect(find.text('Deed recorded'), findsOneWidget);
+    final quest = (await quests(tester)).single;
+    final completion = (await tester.runAsync(() => db.select(db.completions).get()))!.single;
+    expect(quest.title, 'Study electronics');
+    expect(completion.questId, quest.id);
+    expect(completion.declaredMinutes, 15);
+    await tapVisible(tester, find.text('Done'));
+    expect(find.text('How growth works'), findsOneWidget);
+    await closeDatabase(tester, db);
+  });
 
   testWidgets('the first quest title stops at 200', (tester) async {
     await reachFirstQuest(tester);

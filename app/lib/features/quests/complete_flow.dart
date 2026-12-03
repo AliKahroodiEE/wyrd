@@ -26,14 +26,38 @@ Future<CompletionOutcome?> completeQuest(BuildContext context, WidgetRef ref, Qu
   final tracked = ref.read(questTimerProvider.notifier).stop(quest.id);
   int? declared;
   if (tracked == null) {
-    final input = await showModalBottomSheet<_MinutesInput>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _MinutesSheet(quest: quest),
-    );
+    final input = await _askMinutes(context, title: quest.title, estimatedMinutes: quest.estimatedMinutes);
     if (input == null) return null;
     declared = input.minutes;
   }
+  if (!context.mounted) return null;
+  return _recordCompletion(context, ref, quest, declared: declared, tracked: tracked);
+}
+
+/// Creates and completes a new quest only after the effort sheet is confirmed.
+/// Dismissing the sheet leaves the draft and database untouched.
+Future<CompletionOutcome?> completeNewQuest(BuildContext context, WidgetRef ref, QuestDraft draft) async {
+  final input = await _askMinutes(context, title: draft.title, estimatedMinutes: draft.estimatedMinutes);
+  if (input == null || !context.mounted) return null;
+  final quest = await ref.read(questRepositoryProvider).create(draft);
+  if (!context.mounted) return null;
+  return _recordCompletion(context, ref, quest, declared: input.minutes, tracked: null);
+}
+
+Future<_MinutesInput?> _askMinutes(BuildContext context, {required String title, required int? estimatedMinutes}) =>
+    showModalBottomSheet<_MinutesInput>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _MinutesSheet(title: title, estimatedMinutes: estimatedMinutes),
+    );
+
+Future<CompletionOutcome?> _recordCompletion(
+  BuildContext context,
+  WidgetRef ref,
+  Quest quest, {
+  required int? declared,
+  required int? tracked,
+}) async {
   final profile = ref.read(profileProvider).value;
   final regional = ref.read(regionalProvider);
   final aiProposal = (profile?.aiEnabled ?? true) && context.mounted
@@ -75,8 +99,9 @@ class _MinutesInput {
 }
 
 class _MinutesSheet extends ConsumerStatefulWidget {
-  const _MinutesSheet({required this.quest});
-  final Quest quest;
+  const _MinutesSheet({required this.title, required this.estimatedMinutes});
+  final String title;
+  final int? estimatedMinutes;
 
   @override
   ConsumerState<_MinutesSheet> createState() => _MinutesSheetState();
@@ -92,8 +117,8 @@ class _MinutesSheetState extends ConsumerState<_MinutesSheet> {
     // The plan, else a duration in the title; never one a completion cannot
     // hold (an estimate saved before estimates were checked, "30 hours").
     final guess = [
-      widget.quest.estimatedMinutes,
-      HeuristicEvaluator.extractMinutes(HeuristicEvaluator.normaliseText(widget.quest.title)),
+      widget.estimatedMinutes,
+      HeuristicEvaluator.extractMinutes(HeuristicEvaluator.normaliseText(widget.title)),
     ].firstWhere(isEstimate, orElse: () => null);
     _minutes = TextEditingController(text: guess?.toString() ?? '');
   }
@@ -130,7 +155,7 @@ class _MinutesSheetState extends ConsumerState<_MinutesSheet> {
           children: [
             Text(l10n.completeSheetTitle, style: text.titleLarge),
             const SizedBox(height: AppSpace.xs),
-            UserText(widget.quest.title, style: text.bodyMedium),
+            UserText(widget.title, style: text.bodyMedium),
             const SizedBox(height: AppSpace.xl),
             TextFormField(
               controller: _minutes,
