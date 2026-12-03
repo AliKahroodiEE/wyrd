@@ -230,35 +230,6 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-      - name: Install and launch the signed APK on Android 12
-        timeout-minutes: 14
-        env:
-          UPGRADE_FROM: ${{ inputs.upgrade_from }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          image="system-images;android-31;google_apis;x86_64"
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          "$sdk/sdkmanager" --install "$image"
-          echo no | "$sdk/avdmanager" create avd -n wyrd-install -k "$image" --force
-          sudo setfacl -m "u:$USER:rw" /dev/kvm
-          "$ANDROID_HOME/emulator/emulator" -avd wyrd-install -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'code=$?; if [ "$code" -ne 0 ]; then tail -60 "$RUNNER_TEMP/emulator.log"; fi; adb emu kill >/dev/null 2>&1 || true' EXIT
-          # The loop reads the emulator property in its own shell.
-          # shellcheck disable=SC2016
-          timeout 360 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
-          adb install "dist/wyrd-$APP_VERSION.apk"
-          if [ -n "$UPGRADE_FROM" ]; then
-            [[ "$UPGRADE_FROM" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            gh release download "$UPGRADE_FROM" --pattern "wyrd-${UPGRADE_FROM#v}.apk" --dir "$RUNNER_TEMP"
-            adb uninstall app.wyrd
-            adb install "$RUNNER_TEMP/wyrd-${UPGRADE_FROM#v}.apk"
-            adb install -r "dist/wyrd-$APP_VERSION.apk"
-          fi
-          adb shell am start -W -n app.wyrd/.MainActivity | tee "$RUNNER_TEMP/launch.txt"
-          grep -q 'Status: ok' "$RUNNER_TEMP/launch.txt"
-          sleep 3
-          adb shell pidof app.wyrd
-
       - name: Write the release notes
         if: ${{ !inputs.preview }}
         run: |
@@ -291,3 +262,46 @@ jobs:
             dist/wyrd-${{ env.APP_VERSION }}.apk.sha256
           fail_on_unmatched_files: true
           overwrite_files: true
+
+  install:
+    name: Install signed preview
+    if: inputs.preview
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wyrd-universal-apk
+          path: dist
+      - name: Install and launch the signed APK on stock Android
+        timeout-minutes: 14
+        env:
+          GH_REPO: ${{ github.repository }}
+          UPGRADE_FROM: ${{ inputs.upgrade_from }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="system-images;android-30;default;x86_64"
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$sdk/sdkmanager" --install "$image"
+          echo no | "$sdk/avdmanager" create avd -n wyrd-install -k "$image" --force
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd wyrd-install -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'code=$?; if [ "$code" -ne 0 ]; then tail -60 "$RUNNER_TEMP/emulator.log"; fi; adb emu kill >/dev/null 2>&1 || true' EXIT
+          # The loop reads the emulator property in its own shell.
+          # shellcheck disable=SC2016
+          timeout 360 adb wait-for-device shell 'until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done'
+          adb install dist/*.apk
+          if [ -n "$UPGRADE_FROM" ]; then
+            [[ "$UPGRADE_FROM" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            gh release download "$UPGRADE_FROM" --pattern "wyrd-${UPGRADE_FROM#v}.apk" --dir "$RUNNER_TEMP"
+            adb uninstall app.wyrd
+            adb install "$RUNNER_TEMP/wyrd-${UPGRADE_FROM#v}.apk"
+            adb install -r dist/*.apk
+          fi
+          adb shell am start -W -n app.wyrd/.MainActivity | tee "$RUNNER_TEMP/launch.txt"
+          grep -q 'Status: ok' "$RUNNER_TEMP/launch.txt"
+          sleep 3
+          adb shell pidof app.wyrd
