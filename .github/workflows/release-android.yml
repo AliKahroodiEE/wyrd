@@ -285,7 +285,9 @@ jobs:
         run: |
           image="system-images;android-30;default;x86_64"
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          "$sdk/sdkmanager" --install "$image"
+          "$sdk/sdkmanager" --install "platform-tools" "emulator" "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb version
           echo no | "$sdk/avdmanager" create avd -n wyrd-install -k "$image" --force
           sudo setfacl -m "u:$USER:rw" /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -avd wyrd-install -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
