@@ -16,7 +16,7 @@ import 'package:wyrd/data/repositories/settings_repository.dart';
 import 'package:wyrd/design/components/hogwarts_artwork.dart';
 import 'package:wyrd/design/components/progress.dart';
 import 'package:wyrd/design/theme_style.dart';
-import 'package:wyrd/design/theme_design.dart';
+import 'package:wyrd/design/components/theme_artwork.dart';
 import 'package:wyrd/design/sigils.dart';
 import 'package:wyrd/features/character/profile_banner.dart';
 
@@ -110,7 +110,8 @@ void main() {
     final banner = find.byType(CharacterProfileBanner);
     expect(find.descendant(of: banner, matching: find.byType(IconButton)), findsNothing);
     expect(find.descendant(of: banner, matching: find.text('Settings')), findsNothing);
-    await tester.tap(find.text('Settings'));
+    expect(find.descendant(of: find.byType(NavigationBar), matching: find.byIcon(Icons.tune_rounded)), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.ensureVisible(find.text('Light').last);
@@ -134,7 +135,7 @@ void main() {
     expect(find.byType(HogwartsCrest), findsNothing);
     expect(tester.widget<PortraitSigil>(find.byType(PortraitSigil)).id, 'tower');
     final ornaments = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((paint) => paint.painter);
-    expect(ornaments.whereType<ThemeEngraving>().any((painter) => painter.preset == null), isTrue);
+    expect(ornaments.whereType<JournalPlate>().any((painter) => painter.preset == null), isTrue);
 
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
@@ -193,13 +194,12 @@ void main() {
       }
 
       final navigation = find.byType(NavigationBar);
-      final frame = tester.element(navigation).findAncestorWidgetOfExactType<ClipPath>()!;
-      final frameBounds = tester.getRect(find.byWidget(frame));
-      final contentBounds = tester.getRect(navigation);
-      expect(contentBounds.top - frameBounds.top, greaterThanOrEqualTo(14));
-      expect(frameBounds.bottom - contentBounds.bottom, greaterThanOrEqualTo(14));
-      expect(contentBounds.left - frameBounds.left, greaterThanOrEqualTo(16));
-      expect(frameBounds.right - contentBounds.right, greaterThanOrEqualTo(16));
+      final bar = tester.getRect(navigation);
+      for (final item in tester.widgetList<NavigationDestination>(find.byType(NavigationDestination))) {
+        final bounds = tester.getRect(find.byWidget(item));
+        expect(bar.contains(bounds.center), isTrue);
+        expect(bounds.width, greaterThanOrEqualTo(48));
+      }
       expect(tester.takeException(), isNull);
     }
     expect(bannerOutlines, hasLength(ThemePreset.values.length + 1));

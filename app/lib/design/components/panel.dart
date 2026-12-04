@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../tokens.dart';
 import '../theme_design.dart';
 
-/// Card surface: stone-lit gradient, hairline border, generous radius.
-/// [accent] adds a thin glowing rule along the top edge for featured cards.
+/// A solid reading surface above the illustrated page.
+/// [accent] colors the section heading and its glyph.
 class Panel extends StatelessWidget {
   const Panel({
     super.key,
@@ -42,27 +42,15 @@ class Panel extends StatelessWidget {
       ),
     );
     final palette = context.palette;
-    final frame = ThemeDesign.of(palette.preset).frame(BorderSide(color: palette.metal.withValues(alpha: .36)));
-    return DecoratedBox(
-      decoration: ShapeDecoration(gradient: palette.surfaceGradient, shape: frame),
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: frame, textDirection: Directionality.of(context)),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: ThemeEngraving(preset: palette.preset, color: palette.metal.withValues(alpha: .22)),
-                ),
-              ),
-            ),
-            Material(
-              type: MaterialType.transparency,
-              child: onTap == null ? content : InkWell(onTap: onTap, child: content),
-            ),
-          ],
-        ),
-      ),
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: BorderSide(color: palette.metal.withValues(alpha: palette.isDark ? .20 : .24)),
+    );
+    return Material(
+      color: Color.lerp(palette.surface, palette.canvas, .27),
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
     );
   }
 }
@@ -79,7 +67,7 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.titleLarge
-        ?.copyWith(color: color ?? context.palette.ink, fontSize: 16, height: 1.35);
+        ?.copyWith(color: color ?? context.palette.ink, fontSize: 19, height: 1.25);
     return Semantics(
       header: true,
       child: Row(

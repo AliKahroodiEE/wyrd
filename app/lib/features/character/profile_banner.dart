@@ -39,8 +39,8 @@ class CharacterProfileBanner extends StatelessWidget {
       height: 81,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: palette.sunken,
-          shape: mountShape.copyWith(side: BorderSide(color: trim, width: 2)),
+          color: palette.sunken.withValues(alpha: .58),
+          shape: mountShape.copyWith(side: BorderSide(color: trim.withValues(alpha: .55))),
         ),
         child: Center(
           child: house == HogwartsHouse.ravenclaw
@@ -77,7 +77,7 @@ class CharacterProfileBanner extends StatelessWidget {
             child: Row(
               children: [
                 mountedEmblem,
-                const SizedBox(width: AppSpace.sm),
+                const SizedBox(width: AppSpace.md),
                 Expanded(child: details),
               ],
             ),

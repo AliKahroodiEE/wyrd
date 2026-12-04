@@ -68,23 +68,3 @@ class ThemeMenuButton extends ConsumerWidget {
     );
   }
 }
-
-/// Compact three-way switch for roomy layouts such as the desktop sidebar.
-class ThemeSegments extends ConsumerWidget {
-  const ThemeSegments({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    return SegmentedButton<ThemePreference>(
-      showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
-      segments: [
-        for (final t in ThemePreference.values)
-          ButtonSegment(value: t, icon: Icon(themePreferenceIcon(t), size: 18), tooltip: themePreferenceLabel(l10n, t)),
-      ],
-      selected: {_current(ref)},
-      onSelectionChanged: (s) => _choose(ref, s.first),
-    );
-  }
-}

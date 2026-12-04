@@ -417,6 +417,12 @@ enum WidthClass {
   medium,
   expanded;
 
+  double get pageInset => switch (this) {
+    compact => AppSpace.lg,
+    medium => 28,
+    expanded => 40,
+  };
+
   static WidthClass of(double width) => width < 600
       ? WidthClass.compact
       : width < 1200

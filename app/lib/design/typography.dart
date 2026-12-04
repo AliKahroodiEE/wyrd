@@ -51,6 +51,7 @@ class LocaleTypography {
     return TextTheme(
       displayLarge: _style(display, 32, 40, a ? FontWeight.w800 : FontWeight.w600, color: p.ink),
       displayMedium: _style(display, 28, 36, a ? FontWeight.w800 : FontWeight.w600, color: p.ink),
+      headlineMedium: _style(display, 35, 43, a ? FontWeight.w700 : FontWeight.w600, color: p.ink),
       headlineSmall: _style(display, 22, 30, a ? FontWeight.w700 : FontWeight.w600, color: p.ink),
       titleLarge: _style(display, 22, 30, a ? FontWeight.w700 : FontWeight.w600, color: p.ink),
       titleMedium: _style(body, 17, 24, FontWeight.w600, color: p.ink),
@@ -60,7 +61,7 @@ class LocaleTypography {
       bodySmall: _style(body, 12, a ? 20 : 16, FontWeight.w400, color: p.inkMuted),
       labelLarge: _style(body, 14, 20, FontWeight.w600, color: p.ink),
       labelMedium: _style(body, 13, 18, FontWeight.w500, color: p.inkSoft),
-      labelSmall: _style(display, 11, 16, FontWeight.w600, tracking: 1.2, color: p.inkMuted),
+      labelSmall: _style(body, 12, 16, FontWeight.w600, tracking: .1, color: p.inkMuted),
     );
   }
 }
