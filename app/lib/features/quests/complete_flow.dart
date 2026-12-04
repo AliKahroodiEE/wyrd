@@ -31,7 +31,14 @@ Future<CompletionOutcome?> completeQuest(BuildContext context, WidgetRef ref, Qu
     declared = input.minutes;
   }
   if (!context.mounted) return null;
-  return _recordCompletion(context, ref, quest, declared: declared, tracked: tracked);
+  return _recordCompletion(
+    context,
+    ref,
+    QuestDraft.fromQuest(quest),
+    existing: quest,
+    declared: declared,
+    tracked: tracked,
+  );
 }
 
 /// Creates and completes a new quest only after the effort sheet is confirmed.
@@ -39,9 +46,7 @@ Future<CompletionOutcome?> completeQuest(BuildContext context, WidgetRef ref, Qu
 Future<CompletionOutcome?> completeNewQuest(BuildContext context, WidgetRef ref, QuestDraft draft) async {
   final input = await _askMinutes(context, title: draft.title, estimatedMinutes: draft.estimatedMinutes);
   if (input == null || !context.mounted) return null;
-  final quest = await ref.read(questRepositoryProvider).create(draft);
-  if (!context.mounted) return null;
-  return _recordCompletion(context, ref, quest, declared: input.minutes, tracked: null);
+  return _recordCompletion(context, ref, draft, declared: input.minutes, tracked: null);
 }
 
 Future<_MinutesInput?> _askMinutes(BuildContext context, {required String title, required int? estimatedMinutes}) =>
@@ -54,33 +59,42 @@ Future<_MinutesInput?> _askMinutes(BuildContext context, {required String title,
 Future<CompletionOutcome?> _recordCompletion(
   BuildContext context,
   WidgetRef ref,
-  Quest quest, {
+  QuestDraft draft, {
+  Quest? existing,
   required int? declared,
   required int? tracked,
 }) async {
   final profile = ref.read(profileProvider).value;
   final regional = ref.read(regionalProvider);
   final aiProposal = (profile?.aiEnabled ?? true) && context.mounted
-      ? await _askOwnAi(context, ref, quest, declared: declared, tracked: tracked)
+      ? await _askOwnAi(context, ref, draft, declared: declared, tracked: tracked)
       : null;
   if (!context.mounted) return null;
-  final outcome = await ref
-      .read(progressionRepositoryProvider)
-      .complete(
-        quest,
-        declaredMinutes: declared,
-        trackedMinutes: tracked,
-        aiProposal: aiProposal,
-        provisional: ref.read(provisionalCompletionsProvider),
-        weeklyTarget: profile?.weeklyTarget ?? 4,
-        firstWeekday: regional.firstWeekday,
-      );
+
+  final progression = ref.read(progressionRepositoryProvider);
+  final provisional = ref.read(provisionalCompletionsProvider);
+  Future<CompletionOutcome?> record(Quest quest) => progression.complete(
+    quest,
+    declaredMinutes: declared,
+    trackedMinutes: tracked,
+    aiProposal: aiProposal,
+    provisional: provisional,
+    weeklyTarget: profile?.weeklyTarget ?? 4,
+    firstWeekday: regional.firstWeekday,
+  );
+
+  // Keep the new quest, its completion and reward in one local commit.
+  // AI and the receipt stay outside the transaction.
+  final quests = ref.read(questRepositoryProvider);
+  final outcome = existing != null
+      ? await record(existing)
+      : await ref.read(databaseProvider).transaction(() async => record(await quests.create(draft)));
   if (outcome == null || !context.mounted) return outcome;
   HapticFeedback.mediumImpact();
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => RewardSheet(outcome: outcome, questTitle: quest.title),
+    builder: (_) => RewardSheet(outcome: outcome, questTitle: draft.title),
   );
   return outcome;
 }
@@ -308,7 +322,7 @@ class RewardSheet extends ConsumerWidget {
 Future<EvaluationProposal?> _askOwnAi(
   BuildContext context,
   WidgetRef ref,
-  Quest quest, {
+  QuestDraft draft, {
   required int? declared,
   required int? tracked,
 }) async {
@@ -339,8 +353,8 @@ Future<EvaluationProposal?> _askOwnAi(
   );
   try {
     final repo = ref.read(questRepositoryProvider);
-    final parent = quest.parentId == null ? null : await repo.byId(quest.parentId!);
-    final heuristicKey = HeuristicEvaluator.evaluate(HeuristicInput(title: quest.title, tier: quest.tier))
+    final parent = draft.parentId == null ? null : await repo.byId(draft.parentId!);
+    final heuristicKey = HeuristicEvaluator.evaluate(HeuristicInput(title: draft.title, tier: draft.tier))
         .similarityKey;
     final similar = await ref
         .read(progressionRepositoryProvider)
@@ -348,13 +362,13 @@ Future<EvaluationProposal?> _askOwnAi(
     final profile = ref.read(profileProvider).value;
     return await AiEvaluator(client).evaluate(
       AiEvaluationInput(
-        title: quest.title,
-        notes: quest.notes,
-        tier: quest.tier,
-        categoryHint: quest.category,
+        title: draft.title,
+        notes: draft.notes,
+        tier: draft.tier,
+        categoryHint: draft.category,
         declaredMinutes: declared,
         trackedMinutes: tracked,
-        plannedMinutes: quest.estimatedMinutes,
+        plannedMinutes: draft.estimatedMinutes,
         parentObjectiveTitle: parent?.title,
         similarCompletionsLast7Days: similar,
         outputLanguage: profile?.aiLocale ?? ref.read(regionalProvider).locale.languageCode,

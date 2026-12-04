@@ -89,6 +89,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         await ref.read(questRepositoryProvider).create(draft);
       }
       if (mounted) _next();
+    } on Exception {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.errorGeneric)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
