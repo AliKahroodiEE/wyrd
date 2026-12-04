@@ -52,6 +52,7 @@ Future<CompletionOutcome?> completeNewQuest(BuildContext context, WidgetRef ref,
 Future<_MinutesInput?> _askMinutes(BuildContext context, {required String title, required int? estimatedMinutes}) =>
     showModalBottomSheet<_MinutesInput>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       builder: (_) => _MinutesSheet(title: title, estimatedMinutes: estimatedMinutes),
     );
@@ -93,6 +94,7 @@ Future<CompletionOutcome?> _recordCompletion(
   HapticFeedback.mediumImpact();
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     builder: (_) => RewardSheet(outcome: outcome, questTitle: draft.title),
   );
@@ -155,7 +157,7 @@ class _MinutesSheetState extends ConsumerState<_MinutesSheet> {
     final l10n = context.l10n;
     final f = ref.fmt(context);
     final text = Theme.of(context).textTheme;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsetsDirectional.only(
         start: AppSpace.xl,
         end: AppSpace.xl,
@@ -182,6 +184,7 @@ class _MinutesSheetState extends ConsumerState<_MinutesSheet> {
               decoration: InputDecoration(
                 labelText: l10n.completeSheetMinutes,
                 helperText: l10n.completeSheetMinutesHelp,
+                helperMaxLines: 3,
               ),
             ),
             const SizedBox(height: AppSpace.xl),
@@ -248,19 +251,24 @@ class RewardSheet extends ConsumerWidget {
                   alignment: Alignment.center,
                   child: Transform.scale(
                     scale: 0.88 + 0.12 * t,
-                    child: ShaderMask(
-                      shaderCallback: (r) =>
-                          context.palette.actionDiagonal.createShader(r, textDirection: Directionality.of(context)),
-                      child: Text(
-                        l10n.rewardTotal(f.number(v.round())),
-                        style: text.displayLarge?.copyWith(color: Colors.white, fontSize: 46),
-                      ),
+                    child: Text(
+                      l10n.rewardTotal(f.number(v.round())),
+                      style: text.displayLarge?.copyWith(color: p.ink, fontSize: 46),
                     ),
                   ),
                 );
               },
             ),
             const SizedBox(height: AppSpace.lg),
+            Text(l10n.rewardWhy, style: text.titleSmall),
+            const SizedBox(height: AppSpace.sm),
+            RewardExplanation(
+              result: outcome.result,
+              proposal: outcome.proposal,
+              provisional: outcome.provisional,
+              showXpUnits: true,
+            ),
+            if (banners.isNotEmpty) const SizedBox(height: AppSpace.lg),
             for (final (i, b) in banners.indexed)
               Reveal(
                 index: i + 2,
@@ -287,16 +295,10 @@ class RewardSheet extends ConsumerWidget {
                 ),
               ),
             if (banners.isNotEmpty) const SizedBox(height: AppSpace.md),
-            Reveal(
-              index: banners.length + 2,
-              child: RewardExplanation(
-                result: outcome.result,
-                proposal: outcome.proposal,
-                provisional: outcome.provisional,
-              ),
-            ),
             const SizedBox(height: AppSpace.xl),
-            Row(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              spacing: AppSpace.sm,
               children: [
                 TextButton(
                   onPressed: () async {
@@ -305,7 +307,6 @@ class RewardSheet extends ConsumerWidget {
                   },
                   child: Text(l10n.actionUndo),
                 ),
-                const Spacer(),
                 FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.actionDone)),
               ],
             ),

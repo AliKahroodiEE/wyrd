@@ -514,21 +514,36 @@ class _TodayPanel extends ConsumerWidget {
       child: quests.when(
         loading: () => const Skeleton(height: 48),
         error: (_, _) => ErrorState(message: l10n.errorGeneric),
-        data: (list) => list.isEmpty
-            ? EmptyState(
-                message: l10n.todayEmpty,
-                actionLabel: l10n.todayEmptyAction,
-                onAction: () => context.push('/quest/new'),
-              )
-            : Column(
-                children: [
-                  for (final v in list.take(5))
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(bottom: AppSpace.sm),
-                      child: QuestTile(view: v, house: house),
-                    ),
-                ],
-              ),
+        data: (list) {
+          if (list.isEmpty) {
+            return EmptyState(
+              message: l10n.todayEmpty,
+              actionLabel: l10n.todayEmptyAction,
+              onAction: () => context.push('/quest/new'),
+            );
+          }
+
+          final visible = list.take(5).toList();
+          final active = visible.where((quest) => !quest.completedToday);
+          final completed = visible.where((quest) => quest.completedToday);
+          final text = Theme.of(context).textTheme;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpace.sm,
+            children: [
+              if (active.isNotEmpty) ...[
+                Semantics(header: true, child: Text(l10n.todayToDo, style: text.titleSmall)),
+                Text(l10n.todayCompleteHint, style: text.bodySmall),
+                for (final quest in active) QuestTile(view: quest, house: house),
+              ],
+              if (completed.isNotEmpty) ...[
+                Semantics(header: true, child: Text(l10n.completedLabel, style: text.titleSmall)),
+                for (final quest in completed) QuestTile(view: quest, house: house),
+              ],
+            ],
+          );
+        },
       ),
     );
   }

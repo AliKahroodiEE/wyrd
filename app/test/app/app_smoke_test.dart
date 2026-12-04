@@ -5,20 +5,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
 import 'package:wyrd/app/app.dart';
 import 'package:wyrd/app/providers.dart';
 import 'package:wyrd/app/router.dart';
 import 'package:wyrd/core/locale/regional_settings.dart';
 import 'package:wyrd/data/db/database.dart';
 import 'package:wyrd/data/models.dart';
+import 'package:wyrd/data/remote/backend.dart';
+import 'package:wyrd/data/repositories/progression_repository.dart';
 import 'package:wyrd/data/repositories/quest_repository.dart';
 import 'package:wyrd/data/repositories/settings_repository.dart';
+import 'package:wyrd/data/sync/sync_coordinator.dart';
 import 'package:wyrd/design/components/hogwarts_artwork.dart';
 import 'package:wyrd/design/components/progress.dart';
+import 'package:wyrd/design/components/seal.dart';
 import 'package:wyrd/design/theme_style.dart';
 import 'package:wyrd/design/components/theme_artwork.dart';
 import 'package:wyrd/design/sigils.dart';
 import 'package:wyrd/features/character/profile_banner.dart';
+
+import '../features/quests/quest_harness.dart' show settle;
 
 /// [locale] pins the app language; null follows the (test) device.
 Future<AppDatabase> _seeded(Locale? locale, {ThemePreference theme = ThemePreference.system}) async {
@@ -68,6 +75,98 @@ void main() {
     expect(Directionality.of(tester.element(scaffold)), TextDirection.rtl);
     await tester.runAsync(db.close);
   });
+
+  testWidgets('Today identifies the next quest and distinguishes a completed quest', (tester) async {
+    final db = (await tester.runAsync(() async {
+      final db = await _seeded(const Locale('en'));
+      final quest = await QuestRepository(db).create(const QuestDraft(title: 'Read ten pages'));
+      await ProgressionRepository(db).complete(quest, declaredMinutes: 15);
+      return db;
+    }))!;
+    await _pump(tester, db, size: const Size(320, 720));
+    expect(find.text('To do'), findsOneWidget);
+    expect(find.text('Tap the seal when you finish a quest.'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Study electronics 90m')).dy,
+      lessThan(tester.getTopLeft(find.text('Read ten pages').first).dy),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('the receipt from Today covers the shell and its Done button can be tapped', (tester) async {
+    final db = (await tester.runAsync(() => _seeded(const Locale('en'))))!;
+    await _pump(tester, db);
+    final seal = find.byType(SealCheckbox);
+    await tester.ensureVisible(seal);
+    await tester.tap(seal);
+    await settle(tester);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Seal'));
+    await settle(tester);
+    final done = find.widgetWithText(FilledButton, 'Done');
+    final context = tester.element(done);
+    expect(Navigator.of(context), same(Navigator.of(context, rootNavigator: true)));
+    expect(done.hitTestable(), findsOneWidget);
+    await tester.tap(done);
+    await settle(tester);
+    expect(find.text('Deed recorded'), findsNothing);
+    expect(find.text('Completed'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(db.close);
+  });
+
+  for (final (locale, restore, language, characterName, shortcut) in [
+    ('en', 'Restoring your account', 'English', 'Name your character', 'Go to my first quest'),
+    ('fa', 'در حال بازیابی حساب', 'فارسی', 'نامی برای شخصیتت برگزین', 'رفتن به نخستین مأموریت'),
+  ]) {
+    testWidgets('fresh signed-in $locale still waits for restore and then shows character setup', (tester) async {
+      final db = AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+      await tester.runAsync(() => SettingsRepository(db).profile());
+      tester.platformDispatcher.localesTestValue = [Locale(locale)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          currentUserProvider.overrideWith(
+            (ref) => Stream.value(
+              const User(
+                id: 'fixture-user',
+                appMetadata: {},
+                userMetadata: {},
+                aud: 'authenticated',
+                createdAt: '2026-12-04T00:00:00Z',
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const WyrdApp()));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(restore), findsOneWidget);
+      expect(find.text(language), findsNothing);
+
+      container.read(accountRestoreProvider.notifier).set(AccountRestore.ready);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final choice = find.text(language);
+      await tester.ensureVisible(choice);
+      await tester.tap(choice);
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(characterName), findsOneWidget);
+      expect(find.text(shortcut), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      container.dispose();
+      await tester.runAsync(db.close);
+    });
+  }
 
   testWidgets('follows the device language when none was chosen', (tester) async {
     // German is unsupported, so the next preferred language wins.

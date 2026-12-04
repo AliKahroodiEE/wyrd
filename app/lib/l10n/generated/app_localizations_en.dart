@@ -197,6 +197,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayEmptyAction => 'Swear a quest';
 
   @override
+  String get todayToDo => 'To do';
+
+  @override
+  String get todayCompleteHint => 'Tap the seal when you finish a quest.';
+
+  @override
   String get growthEmpty => 'Complete a quest and your growth will be recorded here.';
 
   @override
@@ -563,7 +569,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completeSheetMinutes => 'How many minutes did it take?';
 
   @override
-  String get completeSheetMinutesHelp => 'Optional. Honest numbers keep your character honest.';
+  String get completeSheetMinutesHelp => 'Optional. Leave blank if you’re unsure.';
 
   @override
   String completeSheetMinutesInvalid(String max) {
@@ -1931,6 +1937,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onbSigilTitle => 'Choose a sigil';
+
+  @override
+  String get onbGoToFirstQuest => 'Go to my first quest';
 
   @override
   String get onbAreasTitle => 'What do you want to grow?';

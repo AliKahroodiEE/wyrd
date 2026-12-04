@@ -17,12 +17,14 @@ class RewardExplanation extends ConsumerWidget {
     required this.proposal,
     required this.provisional,
     this.showAdjustments = true,
+    this.showXpUnits = false,
   });
 
   final RewardResult result;
   final EvaluationProposal proposal;
   final bool provisional;
   final bool showAdjustments;
+  final bool showXpUnits;
 
   String _reason(BuildContext context, Attribute a) {
     for (final w in proposal.attributes) {
@@ -67,7 +69,10 @@ class RewardExplanation extends ConsumerWidget {
                         Row(
                           children: [
                             Expanded(child: Text(l10n.attributeName(g.attribute), style: text.titleSmall)),
-                            Pill(f.signedNumber(g.amount), color: context.palette.attribute(g.attribute)),
+                            Pill(
+                              showXpUnits ? l10n.rewardTotal(f.number(g.amount)) : f.signedNumber(g.amount),
+                              color: context.palette.attribute(g.attribute),
+                            ),
                           ],
                         ),
                         Text(_reason(context, g.attribute), style: text.bodySmall),

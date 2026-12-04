@@ -115,6 +115,54 @@ void main() {
     await closeDatabase(tester, db);
   });
 
+  testWidgets('a guest can reach the first quest directly and go back to setup', (tester) async {
+    await pumpQuestPage(tester, db, const OnboardingScreen());
+    await tapVisible(tester, find.text('English'));
+    await tapVisible(tester, find.text('Go to my first quest'));
+    expect(find.text('Swear your first quest'), findsOneWidget);
+    await tapVisible(tester, find.byTooltip('Back'));
+    expect(find.text('Name your character'), findsOneWidget);
+    expect(await quests(tester), isEmpty);
+    await closeDatabase(tester, db);
+  });
+
+  testWidgets('the Persian effort and receipt remain operable with larger text', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('fa', 'IR')];
+    tester.platformDispatcher.textScaleFactorTestValue = 1.7;
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpQuestPage(tester, db, const OnboardingScreen(), locale: const Locale('fa'), size: const Size(320, 640));
+    await tapVisible(tester, find.text('فارسی'));
+    final skip = find.text('رفتن به نخستین مأموریت');
+    final skipTarget = tester.getSize(find.ancestor(of: skip, matching: find.byType(TextButton)));
+    expect(skipTarget.height, greaterThanOrEqualTo(48));
+    await tapVisible(tester, skip);
+    const title = 'مطالعه Flutter — ۳۰ دقیقه';
+    await tester.enterText(titleField, title);
+    await tester.pump();
+    await tapVisible(tester, find.text('انجامش داده‌ام — همین حالا مُهرش کن'));
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pump();
+    final seal = find.widgetWithText(FilledButton, 'مُهر کن');
+    await tester.ensureVisible(seal);
+    await tester.pump();
+    expect(tester.getRect(seal).bottom, lessThanOrEqualTo(640 - 260));
+    expect(tester.takeException(), isNull);
+
+    tester.view.resetViewInsets();
+    await tester.pump();
+    await tapVisible(tester, seal);
+    final receipt = find.text('کردار ثبت شد');
+    expect(receipt, findsOneWidget);
+    expect(Directionality.of(tester.element(receipt)), TextDirection.rtl);
+    expect(find.text('چرا این پاداش؟'), findsOneWidget);
+    expect(find.text(title), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tapVisible(tester, find.text('تمام'));
+    await closeDatabase(tester, db);
+  });
+
   testWidgets('the first quest title stops at 200', (tester) async {
     await reachFirstQuest(tester);
     await tester.enterText(titleField, 'a' * 250);

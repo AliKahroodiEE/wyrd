@@ -440,6 +440,18 @@ abstract class AppLocalizations {
   /// **'Swear a quest'**
   String get todayEmptyAction;
 
+  /// No description provided for @todayToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get todayToDo;
+
+  /// No description provided for @todayCompleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the seal when you finish a quest.'**
+  String get todayCompleteHint;
+
   /// No description provided for @growthEmpty.
   ///
   /// In en, this message translates to:
@@ -1115,7 +1127,7 @@ abstract class AppLocalizations {
   /// No description provided for @completeSheetMinutesHelp.
   ///
   /// In en, this message translates to:
-  /// **'Optional. Honest numbers keep your character honest.'**
+  /// **'Optional. Leave blank if you’re unsure.'**
   String get completeSheetMinutesHelp;
 
   /// No description provided for @completeSheetMinutesInvalid.
@@ -3589,6 +3601,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a sigil'**
   String get onbSigilTitle;
+
+  /// No description provided for @onbGoToFirstQuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my first quest'**
+  String get onbGoToFirstQuest;
 
   /// No description provided for @onbAreasTitle.
   ///

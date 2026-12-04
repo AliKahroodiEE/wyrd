@@ -34,6 +34,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String _portrait = 'tower';
   final Set<QuestCategory> _areas = {};
   bool _busy = false;
+  bool _skippedSetup = false;
 
   static const _areaChoices = [
     QuestCategory.study,
@@ -54,6 +55,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _next() => setState(() => _step++);
+
+  void _back() {
+    if (_step == 0) {
+      context.go('/welcome');
+      return;
+    }
+    setState(() {
+      _step = _skippedSetup ? 1 : _step - 1;
+      _skippedSetup = false;
+    });
+  }
 
   /// Null keeps following the device language.
   Future<void> _chooseLanguage(Locale? locale) async {
@@ -123,7 +135,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final isGuest = ref.watch(currentUserProvider).value == null;
-    final steps = [_language, _identity, _areasStep, _firstQuest, _howItWorks];
+    final steps = <WidgetBuilder>[
+      _language,
+      (context) => _identity(context, isGuest: isGuest),
+      _areasStep,
+      _firstQuest,
+      _howItWorks,
+    ];
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
@@ -139,11 +157,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         if (_step < 4 && (_step > 0 || isGuest))
                           IconButton(
                             tooltip: l10n.actionBack,
-                            onPressed: _step == 0 ? () => context.go('/welcome') : () => setState(() => _step--),
+                            onPressed: _busy ? null : _back,
                             icon: const BackButtonIcon(),
                           ),
-                        const Spacer(),
-                        Text(l10n.appName, style: text.labelSmall),
+                        Expanded(
+                          child: Text(
+                            l10n.appName,
+                            textAlign: TextAlign.end,
+                            style: text.labelSmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                         const SizedBox(width: AppSpace.xs),
                         const ThemeMenuButton(),
                       ],
@@ -213,13 +238,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _identity(BuildContext context) {
+  Widget _identity(BuildContext context, {required bool isGuest}) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.onbNameTitle, style: text.headlineSmall),
+        if (isGuest)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => setState(() {
+                _skippedSetup = true;
+                _step = 3;
+              }),
+              child: Text(l10n.onbGoToFirstQuest),
+            ),
+          ),
         const SizedBox(height: AppSpace.lg),
         TextField(
           controller: _name,
