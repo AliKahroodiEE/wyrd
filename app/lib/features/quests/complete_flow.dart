@@ -26,37 +26,77 @@ Future<CompletionOutcome?> completeQuest(BuildContext context, WidgetRef ref, Qu
   final tracked = ref.read(questTimerProvider.notifier).stop(quest.id);
   int? declared;
   if (tracked == null) {
-    final input = await showModalBottomSheet<_MinutesInput>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _MinutesSheet(quest: quest),
-    );
+    final input = await _askMinutes(context, title: quest.title, estimatedMinutes: quest.estimatedMinutes);
     if (input == null) return null;
     declared = input.minutes;
   }
+  if (!context.mounted) return null;
+  return _recordCompletion(
+    context,
+    ref,
+    QuestDraft.fromQuest(quest),
+    existing: quest,
+    declared: declared,
+    tracked: tracked,
+  );
+}
+
+/// Creates and completes a new quest only after the effort sheet is confirmed.
+/// Dismissing the sheet leaves the draft and database untouched.
+Future<CompletionOutcome?> completeNewQuest(BuildContext context, WidgetRef ref, QuestDraft draft) async {
+  final input = await _askMinutes(context, title: draft.title, estimatedMinutes: draft.estimatedMinutes);
+  if (input == null || !context.mounted) return null;
+  return _recordCompletion(context, ref, draft, declared: input.minutes, tracked: null);
+}
+
+Future<_MinutesInput?> _askMinutes(BuildContext context, {required String title, required int? estimatedMinutes}) =>
+    showModalBottomSheet<_MinutesInput>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (_) => _MinutesSheet(title: title, estimatedMinutes: estimatedMinutes),
+    );
+
+Future<CompletionOutcome?> _recordCompletion(
+  BuildContext context,
+  WidgetRef ref,
+  QuestDraft draft, {
+  Quest? existing,
+  required int? declared,
+  required int? tracked,
+}) async {
   final profile = ref.read(profileProvider).value;
   final regional = ref.read(regionalProvider);
   final aiProposal = (profile?.aiEnabled ?? true) && context.mounted
-      ? await _askOwnAi(context, ref, quest, declared: declared, tracked: tracked)
+      ? await _askOwnAi(context, ref, draft, declared: declared, tracked: tracked)
       : null;
   if (!context.mounted) return null;
-  final outcome = await ref
-      .read(progressionRepositoryProvider)
-      .complete(
-        quest,
-        declaredMinutes: declared,
-        trackedMinutes: tracked,
-        aiProposal: aiProposal,
-        provisional: ref.read(provisionalCompletionsProvider),
-        weeklyTarget: profile?.weeklyTarget ?? 4,
-        firstWeekday: regional.firstWeekday,
-      );
+
+  final progression = ref.read(progressionRepositoryProvider);
+  final provisional = ref.read(provisionalCompletionsProvider);
+  Future<CompletionOutcome?> record(Quest quest) => progression.complete(
+    quest,
+    declaredMinutes: declared,
+    trackedMinutes: tracked,
+    aiProposal: aiProposal,
+    provisional: provisional,
+    weeklyTarget: profile?.weeklyTarget ?? 4,
+    firstWeekday: regional.firstWeekday,
+  );
+
+  // Keep the new quest, its completion and reward in one local commit.
+  // AI and the receipt stay outside the transaction.
+  final quests = ref.read(questRepositoryProvider);
+  final outcome = existing != null
+      ? await record(existing)
+      : await ref.read(databaseProvider).transaction(() async => record(await quests.create(draft)));
   if (outcome == null || !context.mounted) return outcome;
   HapticFeedback.mediumImpact();
   await showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
-    builder: (_) => RewardSheet(outcome: outcome, questTitle: quest.title),
+    builder: (_) => RewardSheet(outcome: outcome, questTitle: draft.title),
   );
   return outcome;
 }
@@ -75,8 +115,9 @@ class _MinutesInput {
 }
 
 class _MinutesSheet extends ConsumerStatefulWidget {
-  const _MinutesSheet({required this.quest});
-  final Quest quest;
+  const _MinutesSheet({required this.title, required this.estimatedMinutes});
+  final String title;
+  final int? estimatedMinutes;
 
   @override
   ConsumerState<_MinutesSheet> createState() => _MinutesSheetState();
@@ -92,8 +133,8 @@ class _MinutesSheetState extends ConsumerState<_MinutesSheet> {
     // The plan, else a duration in the title; never one a completion cannot
     // hold (an estimate saved before estimates were checked, "30 hours").
     final guess = [
-      widget.quest.estimatedMinutes,
-      HeuristicEvaluator.extractMinutes(HeuristicEvaluator.normaliseText(widget.quest.title)),
+      widget.estimatedMinutes,
+      HeuristicEvaluator.extractMinutes(HeuristicEvaluator.normaliseText(widget.title)),
     ].firstWhere(isEstimate, orElse: () => null);
     _minutes = TextEditingController(text: guess?.toString() ?? '');
   }
@@ -116,7 +157,7 @@ class _MinutesSheetState extends ConsumerState<_MinutesSheet> {
     final l10n = context.l10n;
     final f = ref.fmt(context);
     final text = Theme.of(context).textTheme;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsetsDirectional.only(
         start: AppSpace.xl,
         end: AppSpace.xl,
@@ -130,7 +171,7 @@ class _MinutesSheetState extends ConsumerState<_MinutesSheet> {
           children: [
             Text(l10n.completeSheetTitle, style: text.titleLarge),
             const SizedBox(height: AppSpace.xs),
-            UserText(widget.quest.title, style: text.bodyMedium),
+            UserText(widget.title, style: text.bodyMedium),
             const SizedBox(height: AppSpace.xl),
             TextFormField(
               controller: _minutes,
@@ -143,6 +184,7 @@ class _MinutesSheetState extends ConsumerState<_MinutesSheet> {
               decoration: InputDecoration(
                 labelText: l10n.completeSheetMinutes,
                 helperText: l10n.completeSheetMinutesHelp,
+                helperMaxLines: 3,
               ),
             ),
             const SizedBox(height: AppSpace.xl),
@@ -209,19 +251,24 @@ class RewardSheet extends ConsumerWidget {
                   alignment: Alignment.center,
                   child: Transform.scale(
                     scale: 0.88 + 0.12 * t,
-                    child: ShaderMask(
-                      shaderCallback: (r) =>
-                          context.palette.actionDiagonal.createShader(r, textDirection: Directionality.of(context)),
-                      child: Text(
-                        l10n.rewardTotal(f.number(v.round())),
-                        style: text.displayLarge?.copyWith(color: Colors.white, fontSize: 46),
-                      ),
+                    child: Text(
+                      l10n.rewardTotal(f.number(v.round())),
+                      style: text.displayLarge?.copyWith(color: p.ink, fontSize: 46),
                     ),
                   ),
                 );
               },
             ),
             const SizedBox(height: AppSpace.lg),
+            Text(l10n.rewardWhy, style: text.titleSmall),
+            const SizedBox(height: AppSpace.sm),
+            RewardExplanation(
+              result: outcome.result,
+              proposal: outcome.proposal,
+              provisional: outcome.provisional,
+              showXpUnits: true,
+            ),
+            if (banners.isNotEmpty) const SizedBox(height: AppSpace.lg),
             for (final (i, b) in banners.indexed)
               Reveal(
                 index: i + 2,
@@ -248,16 +295,10 @@ class RewardSheet extends ConsumerWidget {
                 ),
               ),
             if (banners.isNotEmpty) const SizedBox(height: AppSpace.md),
-            Reveal(
-              index: banners.length + 2,
-              child: RewardExplanation(
-                result: outcome.result,
-                proposal: outcome.proposal,
-                provisional: outcome.provisional,
-              ),
-            ),
             const SizedBox(height: AppSpace.xl),
-            Row(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              spacing: AppSpace.sm,
               children: [
                 TextButton(
                   onPressed: () async {
@@ -266,7 +307,6 @@ class RewardSheet extends ConsumerWidget {
                   },
                   child: Text(l10n.actionUndo),
                 ),
-                const Spacer(),
                 FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.actionDone)),
               ],
             ),
@@ -283,7 +323,7 @@ class RewardSheet extends ConsumerWidget {
 Future<EvaluationProposal?> _askOwnAi(
   BuildContext context,
   WidgetRef ref,
-  Quest quest, {
+  QuestDraft draft, {
   required int? declared,
   required int? tracked,
 }) async {
@@ -314,8 +354,8 @@ Future<EvaluationProposal?> _askOwnAi(
   );
   try {
     final repo = ref.read(questRepositoryProvider);
-    final parent = quest.parentId == null ? null : await repo.byId(quest.parentId!);
-    final heuristicKey = HeuristicEvaluator.evaluate(HeuristicInput(title: quest.title, tier: quest.tier))
+    final parent = draft.parentId == null ? null : await repo.byId(draft.parentId!);
+    final heuristicKey = HeuristicEvaluator.evaluate(HeuristicInput(title: draft.title, tier: draft.tier))
         .similarityKey;
     final similar = await ref
         .read(progressionRepositoryProvider)
@@ -323,13 +363,13 @@ Future<EvaluationProposal?> _askOwnAi(
     final profile = ref.read(profileProvider).value;
     return await AiEvaluator(client).evaluate(
       AiEvaluationInput(
-        title: quest.title,
-        notes: quest.notes,
-        tier: quest.tier,
-        categoryHint: quest.category,
+        title: draft.title,
+        notes: draft.notes,
+        tier: draft.tier,
+        categoryHint: draft.category,
         declaredMinutes: declared,
         trackedMinutes: tracked,
-        plannedMinutes: quest.estimatedMinutes,
+        plannedMinutes: draft.estimatedMinutes,
         parentObjectiveTitle: parent?.title,
         similarCompletionsLast7Days: similar,
         outputLanguage: profile?.aiLocale ?? ref.read(regionalProvider).locale.languageCode,

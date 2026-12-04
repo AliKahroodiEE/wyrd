@@ -197,6 +197,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get todayEmptyAction => 'عهد یک مأموریت';
 
   @override
+  String get todayToDo => 'برای انجام';
+
+  @override
+  String get todayCompleteHint => 'وقتی مأموریتی را تمام کردی، روی مُهرش بزن.';
+
+  @override
   String get growthEmpty => 'یک مأموریت را انجام بده تا رشدت این‌جا ثبت شود.';
 
   @override
@@ -562,7 +568,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get completeSheetMinutes => 'چند دقیقه طول کشید؟';
 
   @override
-  String get completeSheetMinutesHelp => 'اختیاری. عددهای صادقانه، شخصیتت را صادق نگه می‌دارند.';
+  String get completeSheetMinutesHelp => 'اختیاری است. اگر مطمئن نیستی، خالی بگذار.';
 
   @override
   String completeSheetMinutesInvalid(String max) {
@@ -1918,6 +1924,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onbSigilTitle => 'نشانی برگزین';
+
+  @override
+  String get onbGoToFirstQuest => 'رفتن به نخستین مأموریت';
 
   @override
   String get onbAreasTitle => 'می‌خواهی در چه چیزی رشد کنی؟';
